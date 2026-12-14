@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0907">
+  <title>开机 · 一部电影的十次选择</title>
+  <style>
+/* 开机 · 一部电影的十次选择 —— 界面样式 */
+:root {
+  --bg: #0b0907;
+  --bg-soft: #14100b;
+  --ink: #ede5d5;
+  --ink-strong: #f5eddd;
+  --muted: #a59b88;
+  --dim: #766c5c;
+  --gold: #e0a84f;
+  --gold-2: #f3c878;
+  --gold-3: #c88a35;
+  --line: rgba(224, 168, 79, 0.22);
+  --line-soft: rgba(224, 168, 79, 0.13);
+  --card: rgba(27, 22, 16, 0.82);
+  --card-deep: rgba(20, 16, 12, 0.68);
+  --danger: #ffb8a8;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(224, 168, 79, 0.3);
+  color: #fff7e8;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(224, 168, 79, 0.11), transparent 62%),
+    radial-gradient(ellipse 60% 50% at 88% 18%, rgba(120, 80, 30, 0.09), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 8% 82%, rgba(70, 44, 20, 0.10), transparent 65%),
+    var(--bg);
+}
+
+.bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+  background-size: 100% 4px, 4px 100%;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.1));
+}
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 32px;
+  background: linear-gradient(180deg, rgba(11, 9, 7, 0.92) 0%, rgba(11, 9, 7, 0.55) 70%, transparent 100%);
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  user-select: none;
+}
+
+.logo-main {
+  font-family: var(--serif);
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.logo-en {
+  font-size: 0.66rem;
+  letter-spacing: 0.28em;
+  color: var(--dim);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-meta {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid rgba(224, 168, 79, 0.34);
+  border-radius: 999px;
+  background: rgba(11, 9, 7, 0.52);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.ghost-btn:hover {
+  border-color: rgba(224, 168, 79, 0.7);
+  color: var(--gold-2);
+  background: rgba(224, 168, 79, 0.07);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 104px 28px 90px;
+}
+
+.screen {
+  animation: fadeUp 0.42s ease both;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.intro-title {
+  margin: 14px 0 6px;
+  font-family: var(--serif);
+  font-size: clamp(4.4rem, 10.5vw, 7.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.02em;
+  color: var(--ink-strong);
+  text-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+}
+
+.intro-sub {
+  max-width: 780px;
+  margin: 20px 0 34px;
+  color: var(--muted);
+  font-size: 1.06rem;
+  line-height: 1.9;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+}
+
+.title-input {
+  width: 100%;
+  height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.68);
+  color: var(--ink);
+  font-size: 1.08rem;
+  letter-spacing: 0.03em;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.title-input::placeholder,
+.idea-input::placeholder {
+  color: #6e6557;
+}
+
+.title-input:focus {
+  border-color: rgba(224, 168, 79, 0.78);
+  background: rgba(23, 18, 13, 0.86);
+  box-shadow: 0 0 0 3px rgba(224, 168, 79, 0.10);
+  outline: none;
+}
+
+.ai-panel {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: rgba(20, 16, 12, 0.42);
+}
+
+.ai-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.idea-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(224, 168, 79, 0.14);
+  border-radius: 8px;
+  background: rgba(11, 9, 7, 0.5);
+  color: var(--ink);
+  font-size: 0.9rem;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.idea-input:focus {
+  border-color: rgba(224, 168, 79, 0.62);
+  background: rgba(17, 13, 10, 0.8);
+  outline: none;
+}
+
+.ai-btn {
+  flex: 0 0 auto;
+  height: 46px;
+  padding: 0 18px;
+  border: 1px solid rgba(224, 168, 79, 0.55);
+  border-radius: 8px;
+  background: rgba(224, 168, 79, 0.08);
+  color: var(--gold-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+}
+
+.ai-btn:hover:not(:disabled) {
+  border-color: rgba(224, 168, 79, 0.9);
+  background: rgba(224, 168, 79, 0.17);
+  transform: translateY(-1px);
+}
+
+.ai-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.ai-status {
+  margin: 10px 0 0;
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.65;
+}
+
+.ai-status.ok {
+  color: #c8b58e;
+}
+
+.ai-status.warn {
+  color: #b99a70;
+}
+
+.ai-error {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(220, 100, 70, 0.38);
+  border-radius: 8px;
+  background: rgba(110, 36, 26, 0.24);
+  color: var(--danger);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.story-section {
+  margin-top: 46px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.66rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.section-head span {
+  color: var(--dim);
+  font-size: 0.78rem;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.story-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 110px;
+  padding: 14px 16px;
+  border: 1px solid rgba(224, 168, 79, 0.16);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(28, 23, 17, 0.78), rgba(20, 16, 12, 0.54));
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.story-card:hover {
+  border-color: rgba(224, 168, 79, 0.52);
+  background: linear-gradient(180deg, rgba(34, 27, 19, 0.9), rgba(20, 16, 12, 0.7));
+  transform: translateY(-2px);
+}
+
+.story-card.selected {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(47, 36, 21, 0.92), rgba(24, 18, 12, 0.76));
+  box-shadow: 0 0 0 1px rgba(224, 168, 79, 0.38), 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+
+.story-card:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.story-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-label {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-strong);
+}
+
+.story-genre {
+  flex: 0 0 auto;
+  max-width: 52%;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 0.64rem;
+  line-height: 1.55;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.story-hook {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.81rem;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.story-detail {
+  margin-top: 24px;
+  padding: 4px 0 6px 20px;
+  border-left: 2px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, rgba(224, 168, 79, 0.07), transparent 62%);
+  animation: fadeUp 0.32s ease both;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.detail-head h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  color: var(--ink-strong);
+}
+
+.detail-kicker {
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+.detail-synopsis {
+  max-width: 920px;
+  margin: 10px 0 12px;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.tag {
+  padding: 4px 9px;
+  border: 1px solid rgba(224, 168, 79, 0.16);
+  border-radius: 999px;
+  background: rgba(224, 168, 79, 0.05);
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.detail-stakes {
+  max-width: 920px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.75;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.detail-hint {
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.detail-empty {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--dim);
+  font-size: 0.88rem;
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid rgba(224, 168, 79, 0.32);
+  border-radius: 999px;
+  background: rgba(224, 168, 79, 0.08);
+  color: var(--gold-2);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #eab65b, #c88a35);
+  color: #1b1309;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(224, 168, 79, 0.17);
+  transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.primary-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.primary-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.primary-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.scene-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.act-label {
+  color: var(--gold);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dim);
+  font-size: 0.73rem;
+}
+
+.progress-track {
+  width: min(210px, 28vw);
+  height: 2px;
+  overflow: hidden;
+  background: rgba(224, 168, 79, 0.16);
+  border-radius: 999px;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+
+.dossier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0 4px;
+  padding: 11px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.6);
+}
+
+.dossier-film {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.dossier-film strong {
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.dossier-kicker {
+  color: var(--dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.dossier-story {
+  color: var(--gold);
+  font-size: 0.72rem;
+}
+
+.meters {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.meter-name {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.meter-track {
+  width: 76px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(224, 168, 79, 0.14);
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c88a35, #f1c575);
+  transition: width 0.3s ease;
+}
+
+.story-note {
+  margin: 14px 0 -4px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(224, 168, 79, 0.35);
+  color: #c9b99f;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.scene-text {
+  margin: 22px 0 24px;
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--ink-strong);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid rgba(224, 168, 79, 0.15);
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.55);
+  color: var(--ink);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+}
+
+.option:hover:not(:disabled) {
+  border-color: rgba(224, 168, 79, 0.55);
+  background: rgba(34, 27, 19, 0.86);
+  transform: translateY(-1px);
+}
+
+.option.selected {
+  border-color: var(--gold);
+  background: rgba(224, 168, 79, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(224, 168, 79, 0.35);
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+
+.option.selected:disabled {
+  opacity: 1;
+}
+
+.option-key {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  margin-top: 1px;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+}
+
+.option-label {
+  min-width: 0;
+}
+
+.result-panel {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-left: 2px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: rgba(224, 168, 79, 0.07);
+  animation: fadeUp 0.28s ease both;
+}
+
+.result-kicker {
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+}
+
+.result-text {
+  color: var(--ink);
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+
+.scene-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.key-hint {
+  color: var(--dim);
+  font-size: 0.73rem;
+  line-height: 1.6;
+}
+
+.ending {
+  max-width: 900px;
+  margin: 0 auto;
+  padding-top: 8px;
+  text-align: center;
+}
+
+.ending-title {
+  margin: 16px 0 8px;
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 6vw, 4.6rem);
+  line-height: 1.2;
+  color: var(--ink-strong);
+}
+
+.ending-film {
+  margin-bottom: 16px;
+  color: var(--gold);
+  font-size: 0.86rem;
+  letter-spacing: 0.1em;
+}
+
+.ending-summary {
+  max-width: 760px;
+  margin: 0 auto 26px;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.9;
+}
+
+.ending-meters {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0 14px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 84px;
+  padding: 10px 14px;
+  border: 1px solid rgba(224, 168, 79, 0.18);
+  border-radius: 10px;
+  background: var(--card-deep);
+}
+
+.stat-value {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: var(--gold-2);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.ending-note {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--dim);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.ending-actions,
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.ending-hint {
+  margin-top: 12px;
+  color: var(--dim);
+  font-size: 0.73rem;
+}
+
+.review {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.review-title {
+  margin: 14px 0 28px;
+  font-family: var(--serif);
+  font-size: clamp(2.3rem, 4.8vw, 3.4rem);
+  line-height: 1.2;
+  color: var(--ink-strong);
+}
+
+.outcome-card {
+  margin-bottom: 30px;
+  padding: 22px 24px;
+  border: 1px solid rgba(224, 168, 79, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(39, 30, 19, 0.82), rgba(19, 15, 11, 0.7));
+}
+
+.outcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.outcome-film {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.outcome-title {
+  margin: 8px 0;
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  line-height: 1.35;
+  color: var(--ink-strong);
+}
+
+.score-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 0;
+}
+
+.score-chip {
+  padding: 4px 10px;
+  border: 1px solid rgba(224, 168, 79, 0.2);
+  border-radius: 999px;
+  background: rgba(224, 168, 79, 0.05);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.score-chip b {
+  color: var(--gold-2);
+  font-weight: 700;
+}
+
+.outcome-reading {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 0.96rem;
+  line-height: 1.9;
+}
+
+.outcome-stakes {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(224, 168, 79, 0.12);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+
+.review-h {
+  margin: 34px 0 14px;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  color: var(--ink-strong);
+}
+
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quote-card {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(224, 168, 79, 0.16);
+  border-radius: 12px;
+  background: rgba(20, 16, 12, 0.55);
+}
+
+.quote-card blockquote {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.quote-card figcaption {
+  color: var(--dim);
+  font-size: 0.73rem;
+  line-height: 1.6;
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 18px;
+}
+
+.axis-card {
+  padding: 16px;
+  border: 1px solid rgba(224, 168, 79, 0.15);
+  border-radius: 12px;
+  background: rgba(20, 16, 12, 0.5);
+}
+
+.axis-card h4 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 1.22rem;
+  color: var(--gold-2);
+}
+
+.axis-card p {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.axis-game {
+  color: var(--muted);
+}
+
+.axis-theory {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.axis-detail {
+  color: var(--dim);
+  font-size: 0.78rem !important;
+}
+
+.theory-line {
+  margin: 16px 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--gold);
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.85;
+}
+
+.history-box {
+  margin: 22px 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(224, 168, 79, 0.14);
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.5);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.85;
+}
+
+.history-label {
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+}
+
+.three-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding-left: 22px;
+  color: var(--ink);
+  font-size: 0.93rem;
+  line-height: 1.8;
+}
+
+.three-questions li::marker {
+  color: var(--gold);
+  font-family: var(--serif);
+}
+
+.review-extension {
+  margin: -8px 0 24px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(224, 168, 79, 0.2);
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.35);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.review-extension p {
+  margin: 0;
+}
+
+.review-extension-note {
+  margin-top: 6px !important;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.path-details {
+  margin: 24px 0;
+  padding: 0 16px;
+  border: 1px solid rgba(224, 168, 79, 0.16);
+  border-radius: 10px;
+  background: rgba(20, 16, 12, 0.5);
+}
+
+.path-details summary {
+  padding: 14px 0;
+  color: var(--gold-2);
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.path-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+}
+
+.path-item {
+  padding-top: 10px;
+  border-top: 1px solid rgba(224, 168, 79, 0.12);
+}
+
+.path-act {
+  color: var(--dim);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+
+.path-label {
+  margin: 4px 0;
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.path-result {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.axis-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.axis-chip {
+  padding: 2px 7px;
+  border: 1px solid rgba(224, 168, 79, 0.18);
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: 0.66rem;
+  line-height: 1.5;
+}
+
+.conclusion-card {
+  margin: 26px 0 16px;
+  padding: 20px 22px;
+  border: 1px solid rgba(224, 168, 79, 0.3);
+  border-radius: 14px;
+  background: rgba(224, 168, 79, 0.07);
+}
+
+.conclusion-q {
+  margin: 0 0 10px;
+  color: var(--gold-2);
+  font-family: var(--serif);
+  font-size: 1.18rem;
+  line-height: 1.7;
+}
+
+.conclusion-a {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.85;
+}
+
+.next-line {
+  margin: 18px 0 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(224, 168, 79, 0.12);
+  color: var(--dim);
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .app {
+    padding: 92px 20px 72px;
+  }
+
+  .quote-grid,
+  .map-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .story-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 14px 16px;
+  }
+
+  .topbar-meta {
+    display: none;
+  }
+
+  .logo-main {
+    font-size: 1.08rem;
+  }
+
+  .app {
+    padding: 78px 16px 58px;
+  }
+
+  .intro-title {
+    font-size: 4.3rem;
+  }
+
+  .intro-sub {
+    font-size: 0.98rem;
+    line-height: 1.82;
+  }
+
+  .ai-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .idea-input {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .ai-btn {
+    width: 100%;
+  }
+
+  .story-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .story-card {
+    min-height: 0;
+  }
+
+  .dossier {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .meters {
+    gap: 10px;
+  }
+
+  .meter-track {
+    width: 68px;
+  }
+
+  .scene-text {
+    margin: 18px 0 20px;
+    font-size: 1.42rem;
+    line-height: 1.55;
+  }
+
+  .option {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+
+  .detail-head h3 {
+    font-size: 1.3rem;
+  }
+
+  .detail-synopsis {
+    font-size: 0.94rem;
+  }
+
+  .detail-actions .primary-btn {
+    flex: 1 1 auto;
+  }
+
+  .ending-title {
+    font-size: 2.4rem;
+  }
+
+  .ending-meters {
+    gap: 8px;
+  }
+
+  .stat {
+    min-width: 72px;
+    padding: 8px 10px;
+  }
+
+  .ending-summary {
+    font-size: 0.95rem;
+  }
+
+  .outcome-card {
+    padding: 18px;
+  }
+
+  .outcome-title {
+    font-size: 1.58rem;
+  }
+
+  .review-title {
+    font-size: 2.2rem;
+  }
+
+  .quote-card {
+    padding: 15px 16px;
+  }
+
+  .quote-card blockquote {
+    font-size: 0.96rem;
+  }
+
+  .three-questions {
+    padding-left: 18px;
+    font-size: 0.88rem;
+  }
+
+  .conclusion-q {
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="logo" aria-label="开机 KAI JI">
+      <span class="logo-main">开机</span>
+      <span class="logo-en">KAI JI</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-meta">课堂互动 · 模块三</span>
+      <button id="fullscreenBtn" class="ghost-btn" type="button" aria-label="切换全屏">全屏</button>
+    </div>
+  </header>
+
+  <main id="app" class="app" aria-live="polite"></main>
+
+  <noscript>
+    <p style="padding:24px;text-align:center;color:#ede5d5;">这个页面需要启用 JavaScript 才能进行互动。</p>
+  </noscript>
+
+  <script>
+/* 开机 · 一部电影的十次选择 —— 内置故事与理论讲评数据
+ * 所有内置故事都使用同一套十槽位权重（DELTA_SKELETON）：
+ * 这样不同故事面对的是同样三条线的取舍，也保证“好结局”在每个故事里都可达到。
+ * 每个槽位的 A / B / C 选项必须依次对应 DELTA_SKELETON[i] 的三组 [内容,到达,收益]。
+ */
+(function () {
+  'use strict';
+
+  const q = (text, a, b, c) => ({
+    text,
+    options: [a, b, c].map(([label, result]) => ({ label, result }))
+  });
+
+  // 每个槽位：A/B/C 三选项的 [内容, 到达, 收益] 增量
+  const DELTA_SKELETON = [
+    [[2, 0, -1], [-2, 0, 2], [0, 1, 1]],   // 1 立项：内容 / 商业 / 折中
+    [[-2, 0, 1], [-1, -1, 1], [-1, 0, 2]], // 2 资金：卖内容 / 省成本 / 追加投资
+    [[-1, 1, 2], [2, -1, 0], [2, 0, 0]],   // 3 选角：明星 / 新人 / 素人
+    [[2, 1, -1], [-2, 0, 1], [1, 0, 0]],   // 4 关键场景：咬牙拍 / 删掉 / 简化
+    [[-2, 0, 1], [2, 0, -1], [0, 0, 0]],   // 5 植入：接受 / 拒绝 / 折中
+    [[2, -1, 0], [-2, 1, 1], [0, 1, 0]],   // 6 试映：坚持 / 讨好 / 微调
+    [[0, 1, -1], [1, 1, 0], [0, 2, -1]],   // 7 发行：买排片 / 点映 / 公益场
+    [[0, -1, 2], [0, 2, -1], [0, 1, 0]],   // 8 票价：提价 / 优惠 / 平价公益
+    [[0, -1, 2], [0, 1, -1], [0, 1, 0]],   // 9 平台：卖断 / 拒绝 / 窗口期
+    [[0, 0, 2], [2, 2, -1], [1, 1, 1]]     // 10 收益：分红 / 反哺 / 兼顾
+  ];
+
+  const ENDINGS = {
+    good: {
+      key: 'good',
+      title: '一部能被看见的好片子',
+      summary: '《{title}》讲好了{hero}的故事，让更多人走进了影院，赚的钱又回到了下一部。内容、到达和收入，第一次接上了。'
+    },
+    once: {
+      key: 'once',
+      title: '好片子，只被看见一次',
+      summary: '《{title}》打动了人，也做了公益场。可钱没留下，下一次，{hero}这样的故事还能不能讲，没人知道。'
+    },
+    unseen: {
+      key: 'unseen',
+      title: '好片子，没人看见',
+      summary: '《{title}》被懂的人记住了，可它几乎没进过大多数人的视野。片子是好的，能到的人太少了。'
+    },
+    boxoffice: {
+      key: 'boxoffice',
+      title: '票房不错，但没人记得',
+      summary: '《{title}》的票房不错，可下线以后没人再谈起它。{hero}那样的故事，最后只剩下一个漂亮的数字。'
+    },
+    hollow: {
+      key: 'hollow',
+      title: '每一步都踩空了',
+      summary: '《{title}》既没真正被看见，也没赚到什么。每一步都像在折中，最后却没有接住谁。'
+    }
+  };
+
+  const THEORY = {
+    quotes: [
+      {
+        source: '2001年“七一”讲话第二部分',
+        text: '不断发展先进生产力和先进文化，归根到底都是为了满足人民群众日益增长的物质文化生活需要，不断实现最广大人民的根本利益。'
+      },
+      {
+        source: '2002年党的十六大报告第六部分第（五）项',
+        text: '发展各类文化事业和文化产业都要贯彻发展先进文化的要求，始终把社会效益放在首位。'
+      }
+    ],
+    axes: [
+      {
+        key: 'c',
+        name: '内容',
+        game: '作品有没有真正讲好',
+        theory: '先进文化的前进方向',
+        detail: '文化产品的价值，不只由市场销量决定，还要看它是否提供健康向上的精神内容、是否满足人民的精神文化需求。'
+      },
+      {
+        key: 'r',
+        name: '到达',
+        game: '谁能看到、看得懂、来得了',
+        theory: '最广大人民的根本利益',
+        detail: '文化发展成果要由人民共享。票价、排片、放映渠道、基层文化设施，都会影响群众能否真正参与。'
+      },
+      {
+        key: 'm',
+        name: '收益',
+        game: '片子能不能持续拍下去',
+        theory: '文化产业与市场机制',
+        detail: '文化产业要讲经济效益，市场能促进生产和传播；但经济效益不能代替社会效益，更不能把“能卖”当成“值得看”。'
+      }
+    ],
+    endingReadings: {
+      good: '你让内容、到达和收益接上了：好内容被更多人看见，收益又回到下一部。这正是“把社会效益放在首位”的一种实现方式——市场不是目的，而是让先进文化抵达群众的手段。',
+      once: '你拍出了好内容，也让一部分人看见了它，但收益没有留下来。下一部还能不能拍，成了新的问题。社会效益要持续，需要让文化生产有再生产能力。',
+      unseen: '内容立住了，但到达不够。先进文化如果只停留在少数人的视野里，就很难成为最广大人民的文化生活。',
+      boxoffice: '票房有了，但作品价值和群众参与没有跟上。市场能促进生产和传播，却不能自动保证作品值得看、群众真正受益。',
+      hollow: '每一步都像在妥协，最后既没接住内容，也没接住群众。这说明“社会效益”不能靠事后补救，而要在每一次选择里被放进去。'
+    },
+    threeQuestions: [
+      '你们怎么把内容做好？——片子的故事，有没有真正讲好？',
+      '谁因此能实际参与？——谁能看到、看得懂、来得了？',
+      '如果有收入，准备用它做什么？——是分红、续集，还是回到下一部和公益放映？'
+    ],
+    extension: '延伸讨论：当内容、到达机会和收入发生取舍时，你们的方案把“实际文化收益”放在哪里？观众的反馈又怎样改变了方案？',
+    extensionNote: '这里的“实际文化收益”不只是票房，还包括作品质量、群众能否真正看到和参与、行业能否持续生产。',
+    history: '回到前两个模块：2000年的电影改革意见、2001年的院线改革实施细则、农村电影放映“2131”目标——它们处理的正是“作品、发行放映、基层观众”这三件事。电影行业发展起来以后，群众的文化生活有没有同步发展？',
+    bridge: '市场能促进生产和传播；但片子值不值得看、群众能不能真正受益，不能只交给市场判断。十六大报告说的是“始终把社会效益放在首位”，不是不要市场，而是不能把市场回报当成唯一标准。',
+    conclusion: '电影行业发展起来以后，怎样才算群众的文化生活也发展了？不只是票房和产业规模，还要看作品质量、群众能否实际看到并受益、收益是否回到文化生产和公共服务中。',
+    nextModule: '下一个模块，我们将从当年走向农村的电影放映，看到今天“光明影院”的无障碍放映：文化成果怎样进入群众的日常生活。'
+  };
+
+  const STORIES = [
+    {
+      key: 'cinema',
+      label: '老影院与街坊',
+      genre: '现实题材',
+      hook: '老城区最后一家影院要拆，放映员老周和街坊想办一场告别放映。',
+      synopsis: '老城区最后一家影院要拆，放映员老周和街坊们想在推土机来之前办一场告别放映。老影院装过几代人的周末，也装着一条街的共同记忆。',
+      stakes: '老影院不只是放电影的地方，也是街坊共同生活的记忆；保住它，就是保住普通人参与城市文化的机会。',
+      hero: '放映员老周',
+      scene: '老影院的最后一场放映',
+      place: '老影院',
+      detail: '那排掉了漆的红椅子',
+      community: '老街坊',
+      investor: '现实题材，年轻人谁看？',
+      questions: [
+        q('老城区启动拆迁，拍摄许可卡住了。街道办说可以协调，但希望影片“配合城市更新宣传”，并愿意给一笔赞助。',
+          ['坚持拍真实的老影院，拒绝宣传条件', '许可批得很慢，赞助也飞了。老周说：“不拍假的，就拍咱们自己。”'],
+          ['接受条件，把拆迁改成“城市更新奏鸣曲”，拿赞助', '钱和许可都到了。可剧本里的老影院，越来越像一张招商海报。'],
+          ['主线不变，另外给街道拍一版宣传短片', '短片换来街道的支持，院线也愿意见一面；只是导演累得够呛。']),
+        q('老影院只剩最后一场放映，放映机和拷贝都老化了。修复和补拍还要 20 万，账上不够。',
+          ['接一家功能饮料的植入，让老周在放映前举杯念广告词', '20 万到账。可老周每念一次“越喝越上头”，观众就笑场。'],
+          ['压缩拍摄计划，只拍两天，删掉部分街坊镜头', '工期省出来了，很多老街坊的镜头没来得及拍，社区里开始有意见。'],
+          ['找街道追加资金，代价是片尾挂“城市更新合作单位”，并让项目负责人在片中客串', '钱补上了，片尾也多了一行感谢名单；客串那场戏，剪了三遍才不别扭。']),
+        q('老周这个角色，找谁来演？',
+          ['请一位有票房号召力的明星来演老周', '预售和关注度都上来了，可老周看了粗剪，只说：“他演得不像我。”'],
+          ['请戏剧学院应届生，片酬 5 万', '新人把老周的倔劲演出来了；发行经理却担心：“观众认识他吗？”'],
+          ['让老周自己演', '老周一开口就是生活里的样子。只是拍到第十条，全组都在等他找准机位。']),
+        q('“老影院的最后一场放映”需要请一百位街坊当群演，还要复原当年的放映厅，超支 40 万。',
+          ['咬牙拍完', '多花了 40 万，可最后一场放映成了全片最动人的一场。看过的人说，像真在老影院待过，连{detail}都对。'],
+          ['删掉群演，由旁白交代', '钱省下来了。可老影院里那些一起看电影的人，在片子里只剩下旁白。'],
+          ['只请十多位街坊，改成小规模放映', '场面小了，情感还在；只是告别放映的声势，弱了一些。']),
+        q('一家开发商愿意补 80 万，条件是让新楼盘广告出现在老影院门口，并在映前播 30 秒宣传片。',
+          ['接受：广告进片头，门口换成新楼盘效果图', '80 万到了。可老影院的告别放映，开场先放了三十秒楼盘广告，观众心里不是滋味。'],
+          ['拒绝，退回 80 万', '80 万退回去了，老影院的门口保住了，可账上的窟窿还得另想办法。'],
+          ['让开发商在片尾鸣谢，但不进剧情、不改场景', '片尾多了一行感谢，电影里的老影院还是原来的样子。开发商勉强点了头。']),
+        q('试映 100 人，老街坊们看哭了，可年轻观众说：“节奏太慢，结尾没看懂。”',
+          ['坚持现在的版本', '没改。喜欢的人说这才叫生活；觉得闷的人，默默把票根收了起来。'],
+          ['加快节奏，补一段大团圆，让老影院最后没有被拆', '试映的笑声多了，可老影院被拆的真实记忆，也被悄悄改写了。'],
+          ['不改变结局，补两分钟街坊采访，把人物关系讲清楚', '结尾顺了，老影院的结局没动。只是有多少年轻人会因此走进影院，还不好说。']),
+        q('院线经理说：“纪录片式的现实题材，只能给早场，1% 排片，一周下映。”',
+          ['花钱买排片、包场', '黄金时段有了几场，排片涨到 5%，钱也花出去不少。'],
+          ['办 20 场点映，请老街坊带年轻人来看', '二十场点映坐满了大半，口碑一点点传开。只是慢，得一场一场跑。'],
+          ['接受早场，同时联系老街坊和社区做公益场', '早场照常放，社区那几场却坐得满满当当。只是公益场几乎没有收入。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价提上去，黄金场卖得好；可老街区里那些平时不常进影院的人，被挡在了门外。'],
+          ['设老街坊、老人、学生优惠场', '半价场来了很多老街坊，影院里久违地热闹起来。收入却少了一截。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，街坊来得起了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求老影院下线前就上线。',
+          ['卖断', '800 万到账。可老影院还没下线，网上已经有了高清版，老街坊说：“那还去影院干嘛？”'],
+          ['拒绝，坚持先院线后上线', '拒绝了平台，片子老老实实走院线；可宣传费紧得连海报都少印了几百张。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线。影院和平台都松了半口气，只是谁也没多赚。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同题材续集', '钱分下去了，续集立项很快；只是下一部还讲不讲老影院这样的故事，没人知道。'],
+          ['投下一部，并留出一笔给老街区做公益放映', '钱投进下一部，还留出一笔做公益放映。老街坊又在大银幕上看到了《{title}》。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'love',
+      label: '都市爱情',
+      genre: '爱情片',
+      hook: '三个在写字楼加班的年轻人，因一趟深夜地铁相识。',
+      synopsis: '三个在写字楼加班的年轻人，因为一趟末班地铁相识。他们在大城市的通勤、加班和孤独里，试着靠近彼此，也试着留下一点真心。',
+      stakes: '爱情片也能照见年轻人在城市里的孤独与相互需要，让“被看见”的不只是浪漫，还有普通人的情感处境。',
+      hero: '加班到深夜的年轻人小满',
+      scene: '末班地铁上的相遇',
+      place: '深夜地铁',
+      detail: '末班地铁里空着的半边座位',
+      community: '写字楼里的上班族',
+      investor: '爱情片满大街都是，不加点流量谁买票？',
+      questions: [
+        q('投资方说爱情片要“甜一点”，要求把地铁相遇改成豪门偶遇、加一段三角恋，否则不追加投资。',
+          ['坚持普通上班族的爱情', '投资少了，故事保住了。编剧说：“普通人的心动，也值得被拍。”'],
+          ['改成豪门偶遇＋三角恋，拿追加投资', '预算宽裕了，可小满他们就像从偶像剧里借来的人物。'],
+          ['保留主线，加一条轻松的误会线', '误会线让故事好看了些，平台也愿意给推荐位；只是剧本多了几分套路。']),
+        q('末班地铁的拍摄许可只在凌晨 1—4 点，夜间拍摄要加钱；剧组超支。',
+          ['接一家咖啡品牌的植入，让主角在末班地铁喝咖啡念广告词', '咖啡钱到账了，可小满在空荡荡的车厢里念广告，浪漫一下子醒了。'],
+          ['压缩夜间戏，用棚拍代替', '夜间戏省下来了，可地铁的灯、风和报站声都变成了假的，演员也有点找不到感觉。'],
+          ['找平台追加，条件是片头挂平台名、加一场平台活动', '平台补了钱，片头也多了一行字；导演说：“至少地铁是真的。”']),
+        q('小满这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，热搜也上了；可小满那种下班后的疲惫，被妆发盖住了。'],
+          ['请戏剧学院新人', '新人把小满的倔强和疲惫演出来了；只是平台问：“她有多少粉丝？”'],
+          ['让一位真实的上班族来演', '她在地铁里一坐下，就像真的刚加完班。只是她只有周末能来，进度慢得让人着急。']),
+        q('“末班地铁上的相遇”需要封站拍摄，还要请群演，超支。',
+          ['咬牙拍完', '超支换来了真实的车厢和灯光。看过的人说，那节车厢里连{detail}都对。'],
+          ['删掉，改成写字楼大堂相遇', '钱省下来了，可两个人在空荡的大堂里相遇，怎么也不像下班后的城市。'],
+          ['改到搭建的地铁棚景里拍', '布景够用了，情感也在；只是窗外的黑暗，少了真实末班车的味道。']),
+        q('一个珠宝品牌想植入，条件是让主角在相遇时突然拿出钻戒，念一句广告词。',
+          ['照做：在相遇时加钻戒和广告词', '品牌费到了。可那两个刚认识的年轻人，突然开始讨论钻戒，观众笑出了声。'],
+          ['拒绝品牌', '品牌走了，剧本干净了。只是原本谈好的那笔钱，又得从别处补。'],
+          ['只让珠宝出现在地铁灯箱上，不进剧情', '灯箱上多了一个品牌，地铁还是那趟地铁。品牌方勉强同意。']),
+        q('试映 100 人，有人说“太甜了不真实”，也有人说“太慢，不像爱情片”。',
+          ['坚持现在克制的版本', '没改。喜欢的人说，这才是成年人小心翼翼的心动；嫌慢的人，低头刷起了手机。'],
+          ['加快节奏，改成更甜、更圆满的结局', '试映的笑声多了，可小满站在地铁口等不到人的那个夜晚，也一起消失了。'],
+          ['不改结局，补一段两人第二天上班的日常', '故事顺了，心动也落了地；只是排片经理说，这样还是“不够爽”。']),
+        q('院线经理说：“爱情片只能给早场、小厅，黄金场要留给大片。”',
+          ['花钱买排片、包场', '黄金时段有了几场，排片涨了；只是票补和场租，又是一笔钱。'],
+          ['办点映，请观众带朋友来看', '点映后有人发朋友圈，说想起了自己的末班地铁。口碑一点点传开。'],
+          ['接受早场，同时联系写字楼和社区做晚间公益场', '写字楼里的年轻人下班后赶来了，坐满了小厅。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢情侣黄金场', '黄金场卖得不错，收入上来了；可那些一个人加完班的人，更舍不得买票了。'],
+          ['设学生、夜间优惠场', '夜里的小厅坐进了不少年轻人，票房不算高，但影院里有了笑声。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经有了全集；影院经理的脸都绿了。'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按原计划走院线；只是宣传预算又紧了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都没得罪，也都没多赚。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集很快立项；只是下一部还是不是小满的故事，没人知道。'],
+          ['投下一部，并留出一笔给城市夜归人做公益放映', '钱投进下一部，还留了一笔给夜间工作者做公益场。有人在地铁末班车上看完了这部片子。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'hometown',
+      label: '小镇青年返乡',
+      genre: '现实题材',
+      hook: '在深圳打工十年的阿杰回到县城，和守着杂货店的父亲重新相处。',
+      synopsis: '在深圳打工十年的阿杰回到县城，和守着杂货店的父亲重新相处。他想留下，却发现家乡的工作、亲情和生活方式都和他离开时不一样了。',
+      stakes: '返乡不只是“回去”，而是城乡流动中每个普通人都要面对的选择：在哪里生活，怎样陪伴家人，怎样参与家乡的变化。',
+      hero: '返乡青年阿杰',
+      scene: '阿杰和父亲在杂货店里重新面对面',
+      place: '县城杂货店',
+      detail: '父亲守了二十年的旧柜台',
+      community: '县城街坊',
+      investor: '返乡题材早过气了，谁还看这个？',
+      questions: [
+        q('县里愿意给扶持资金，但要求把杂货店拍成“乡村振兴示范点”，父亲不太愿意。',
+          ['坚持拍普通人的返乡困境', '资金少了，可父亲看完剧本说：“这才像咱们家的店。”'],
+          ['接受要求，改成“返乡创业成功”的宣传片', '拍摄顺利了，可阿杰和父亲之间那些说不出口的东西，全被剪掉了。'],
+          ['保留父子线，另外给县里拍一支宣传短片', '短片换来县里的支持，剧组也拿到了场地便利；只是导演又多了个活。']),
+        q('拍摄占用了杂货店的营业时间，父亲心疼每天的流水；剧组要补偿，又超支了。',
+          ['接本地白酒品牌植入，让父亲在店里念祝酒词', '补偿够了，可父亲在自家店里举着酒瓶念广告，街坊看了直乐。'],
+          ['压缩拍摄，只拍几天', '店里的生意保住了，剧本里好几个街坊的段落也一起删掉了。'],
+          ['找县文旅局追加，条件是在片尾挂名并加一个景点镜头', '钱到了，片尾多了“文旅支持”，正片里也多了一个和故事不太搭的景点。']),
+        q('阿杰这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，县城里也多了来看热闹的人；可阿杰身上的漂泊感，像化妆化出来的。'],
+          ['请戏剧学院新人', '新人把阿杰的犹豫演得很细；只是院线问：“他演过什么？”'],
+          ['让阿杰本人来演', '阿杰往柜台后一站，父亲的眼神就变了。只是他白天还要上班，只能晚上拍。']),
+        q('关键场景“父子在杂货店里重新面对面”要重搭老店、拍夜戏，超支。',
+          ['咬牙拍完', '超支换来了那场安静的对手戏。看过的人说，镜头扫过{detail}的时候，鼻子一下就酸了。'],
+          ['删掉，改成父子打电话和解', '钱省下来了，可电话里的和解轻飘飘的，像什么都没发生过。'],
+          ['简化成柜台前的一场短戏', '戏短了，情感还在；只是那些没说出口的话，也没来得及落下。']),
+        q('本地一家超市想植入，条件是父亲在戏里劝阿杰“去XX超市上班”。',
+          ['照做', '超市的赞助到了，可那句台词一出口，父亲这个人物就不像父亲了。'],
+          ['拒绝', '超市走了，剧本干净了；只是拍摄经费又紧了一截。'],
+          ['只让超市购物袋出现在背景里', '背景里多了超市的袋子，父亲还是那个父亲。超市没再坚持。']),
+        q('试映时，县城观众觉得真实，城市观众却觉得“返乡就是失败”。',
+          ['坚持现在的版本', '没改。县城观众说“就是这样”，城市观众有人皱起了眉。'],
+          ['改成光鲜返乡、大团圆', '试映的气氛热了，可阿杰留在县城的理由，变得越来越轻。'],
+          ['补一段阿杰在深圳的日常工作，让他的选择更清楚', '两边都多了些理解，可片子也长了一点；排片经理皱了皱眉。']),
+        q('院线经理说：“县城题材没有卖点，只能给早场。”',
+          ['花钱买排片、包场', '早场之外多了几场黄金场，票补花了不少；县城里的观众也来了。'],
+          ['在县城和城市做点映，靠口碑传播', '县城点映坐得满满当当，城市里也有人开始讨论“要不要回去”。'],
+          ['接受早场，同时联系县城社区做公益场', '社区里的返乡青年和父母一起来了。公益场不赚钱，可讨论停不下来。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可县城里那些真正懂这个故事的人，来得少了。'],
+          ['设学生、县城居民优惠场', '优惠场来了很多本地人，影院里热闹得像过节。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还在放，网上已经能看了；县城的影院经理叹了口气。'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了点空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集立项很快；只是下一部还回不回乡，没人知道。'],
+          ['投下一部，并留出一笔给县城做公益放映', '钱投进下一部，还留了一笔给县城做公益放映。阿杰和父亲又在大银幕上见了一面。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'mystery',
+      label: '悬疑反转',
+      genre: '悬疑片',
+      hook: '一桩十年前的旧案，被新来的年轻警察重新翻开。',
+      synopsis: '一桩十年前的旧案，被新来的年轻警察重新翻开。所有线索都指向一个被全城遗忘的夜晚，而真相并不像卷宗里写的那样。',
+      stakes: '悬疑片也能照见普通人对真相、记忆和公平的追问；被遗忘的旧案，同样需要有人认真对待。',
+      hero: '新来的年轻警察',
+      scene: '重新翻开十年前旧案的那一夜',
+      place: '旧城区',
+      detail: '档案室里落灰的卷宗',
+      community: '社区里的老居民',
+      investor: '悬疑片这两年扎堆，不加流量卖不动。',
+      questions: [
+        q('制片方为了“反转”，要求把结局改成“警察内部有黑手”，并加一位流量演员。',
+          ['坚持按案件调查的逻辑走', '投资少了，但逻辑保住了。编剧说：“查案不是猜谜，不能为了反转硬拐。”'],
+          ['接受“黑手＋流量”设定，拿投资', '预算宽裕了，可故事里的每个人都在为反转服务，没有人像真的人。'],
+          ['保留调查主线，加一段新警员的个人悬念', '悬念让预告片好看了，平台也愿意推荐；只是剧本多了些故弄玄虚。']),
+        q('旧城区实景拍摄被居民投诉扰民，剧组只能夜间拍；夜间拍摄超支。',
+          ['接手机品牌植入，让主角夜里查案时展示新机', '手机品牌的费用到了，可主角在案发现场突然举起新机，观众一下出了戏。'],
+          ['压缩夜间戏，用棚拍代替', '棚里拍得快，可旧城区夜里的潮气、灯影和狗叫，全都没了。'],
+          ['找平台追加，条件是片头挂平台名、加一场平台活动', '平台补了钱，片头也多了名字；导演说：“至少夜戏能拍完。”']),
+        q('年轻警察这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，粉丝也来了；可他那张太熟悉的脸，让“新来的小警察”没了说服力。'],
+          ['请戏剧学院新人', '新人把年轻警察的轴劲演出来了；只是院线担心：“没有熟脸，谁点开？”'],
+          ['请一位真正的基层警察来演', '他翻卷宗的动作，一看就是干这行的。只是他只有轮休时能来。']),
+        q('关键场景“重新翻开旧案卷宗的那一夜”要搭旧档案室，超支。',
+          ['咬牙拍完', '超支搭出的档案室，连{detail}都像真的。那一夜成了全片最让人屏住呼吸的段落。'],
+          ['删掉，改成电话通知重启调查', '钱省下来了，可发现真相的重量，被一通电话轻轻带过。'],
+          ['简化成两个人在走廊里的对话', '戏短了，线索还在；只是少了翻卷宗时那种一层层剥开的感觉。']),
+        q('一家汽车品牌想植入，要求主角在追查旧案时开着新车说广告词。',
+          ['照做', '品牌费到了，可主角开着锃亮的新车冲进旧城区，像走错了片场。'],
+          ['拒绝', '品牌走了，剧本干净了；只是那笔钱还得再想办法。'],
+          ['只让车停在楼下，不加台词', '楼下多了一辆品牌车，剧情没有被打断。品牌方有点不高兴，但也没撤。']),
+        q('试映时，观众有人说“太绕了”，有人说“反转不够爽”。',
+          ['坚持线索完整的版本', '没改。喜欢的人说，这才叫查案；嫌绕的人，在中间睡了一觉。'],
+          ['改成更直白、更爽的反转', '试映的惊呼多了，可那些埋在细节里的线索，也被删得差不多了。'],
+          ['补一段前情回顾，把人物关系讲清楚', '故事顺了，反转还在；只是“烧脑”的卖点弱了一点。']),
+        q('院线经理说：“悬疑片只给早场、小厅，除非有大明星。”',
+          ['花钱买排片、包场', '黄金场多了几场，排片涨了；只是票补又是一笔钱。'],
+          ['办点映，请观众自己猜结局', '点映后“你猜对了吗”成了话题，口碑慢慢传开。'],
+          ['接受早场，同时联系社区做放映和场后讨论', '社区里的老居民看完，讨论起了自己记得的那个夜晚。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可那些想二刷找线索的学生，来得少了。'],
+          ['设学生、老人优惠场', '优惠场里坐了不少学生，散场后还在争论凶手是谁。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看结局了；悬疑片的悬念被提前剧透。'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传又得精打细算。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；悬念保住了，钱也没有多赚。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集很快立项；只是下一部还愿不愿意认真查案，没人知道。'],
+          ['投下一部，并留出一笔给社区做公益放映', '钱投进下一部，还留了一笔给社区做公益放映。老居民们又看了一遍，散场后还在讨论。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'rider',
+      label: '外卖骑手的一个夏天',
+      genre: '现实题材',
+      hook: '一个外卖站点的骑手们，在算法、暴雨和生计之间奔波。',
+      synopsis: '一个外卖站点的骑手们，在算法、暴雨和生计之间奔波。一个大学生想拍下他们的一天，却发现镜头一来，连停下来都不容易。',
+      stakes: '骑手的故事不是“苦情”，而是算法时代劳动、尊严和城市公共服务如何对待普通劳动者的问题。',
+      hero: '外卖骑手老李',
+      scene: '暴雨天站点爆单的那一下午',
+      place: '外卖站点',
+      detail: '响个不停的接单提示音',
+      community: '站点骑手和他们的家人',
+      investor: '骑手的故事太苦了，观众是来找乐子的。',
+      questions: [
+        q('平台公司愿意赞助，但要求把骑手拍成“城市英雄”，不能出现超时和罚款。',
+          ['坚持拍现实中的算法和罚款', '赞助没了，可剧本里那些赶时间的红灯、超时的罚单，都留下来了。'],
+          ['接受赞助，改成骑手励志宣传片', '拍摄顺利了，可骑手们看完剧本说：“这不是我们。”'],
+          ['保留真实主线，另外拍一支平台公益短片', '短片换来平台的支持，剧组也拿到了站点配合；只是导演又多了一份活。']),
+        q('暴雨天实拍危险，剧组需要买保险、延长拍摄期，超支。',
+          ['接功能饮料植入，让骑手在暴雨里举杯念广告词', '饮料钱到了，可骑手在暴雨里举起饮料念广告，观众说“太假了”。'],
+          ['压缩拍摄，用晴天补拍暴雨', '危险少了，可雨里的狼狈和赶时间的感觉，也一起被晒干了。'],
+          ['找平台追加，条件是片尾挂平台名、让平台负责人在站点客串', '钱补上了，片尾多了平台的名字；客串那场戏，骑手们看得很安静。']),
+        q('老李这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，可老李看了粗剪说：“他骑车不像送外卖的。”'],
+          ['请戏剧学院新人', '新人提前跟了两周站点，演出了老李的疲惫；只是平台问：“他有流量吗？”'],
+          ['让真实骑手老李自己演', '老李戴上头盔，导演喊开始，他下意识就冲了出去。只是他只能趁午休拍。']),
+        q('关键场景“暴雨天站点爆单”要封站拍摄，超支。',
+          ['咬牙拍完', '超支换来了真实的暴雨和爆单。看过的人说，{detail}一响，心都跟着揪起来。'],
+          ['删掉，改成晴天在站点里聊天', '钱省下来了，可那个让人喘不过气的下午，被改成了一场轻松的闲聊。'],
+          ['简化成雨夜骑车的一个长镜头', '场面小了，可雨夜里的速度感还在；只是站点里的群像，少了。']),
+        q('一家外卖平台和电动车品牌想植入，要求骑手在片中说“用XX，送得快”。',
+          ['照做', '品牌费到了，可老李在雨里念广告词的那一刻，骑手们都不说话了。'],
+          ['拒绝', '品牌走了，剧本干净了；只是拍摄经费又紧了一截。'],
+          ['只让电动车和保温箱出现在画面里', '车和箱子还是每天用的那套，剧情没有被广告打断。品牌方勉强接受了。']),
+        q('试映时，骑手们说“真实”，普通观众说“太压抑了”。',
+          ['坚持现在的版本', '没改。骑手们说“就是这样”，可也有观众说，看完心里堵得慌。'],
+          ['改成更轻松、更圆满的版本', '试映的笑声多了，可那些超时和罚款，也被悄悄抹平了。'],
+          ['补一段骑手们收工后吃饭聊天的日常', '片子多了些呼吸，骑手们看起来像活生生的人；只是时长也长了。']),
+        q('院线经理说：“现实题材没有卖点，只能给早场。”',
+          ['花钱买排片、包场', '黄金场多了几场，排片涨了；只是票补花了不少。'],
+          ['办点映，请骑手和观众一起看', '点映后，有观众说第一次认真听骑手讲完一句话。口碑慢慢传开。'],
+          ['接受早场，同时联系站点和社区做公益场', '站点里的骑手们收工后赶来了，坐满了小厅。只是公益场没有收入。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可那些真正想看的骑手，舍不得买。'],
+          ['设骑手、学生优惠场', '优惠场来了不少骑手和年轻人，影院里有了久违的热闹。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看了；站点里有人用手机刷到了。'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了些空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集立项很快；只是下一部还愿不愿意拍骑手，没人知道。'],
+          ['投下一部，并留出一笔给骑手做公益放映', '钱投进下一部，还留了一笔给骑手做公益放映。站点里第一次放起了自己的电影。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'band',
+      label: '校园乐队',
+      genre: '青春片',
+      hook: '一支面临解散的大学生乐队，为最后一场演出做准备。',
+      synopsis: '一支面临解散的大学生乐队，为最后一场演出做准备。排练室要收回，成员们各有去向，他们想在毕业前留下一次完整的合奏。',
+      stakes: '校园乐队的故事是青年文化表达和公共文化空间的问题：年轻人的声音有没有地方排练、有没有人听见。',
+      hero: '乐队主唱小林',
+      scene: '乐队解散前的最后一场演出',
+      place: '大学校园',
+      detail: '排练室墙上褪色的海报',
+      community: '校园里的同学',
+      investor: '校园乐队？现在谁还看这个。',
+      questions: [
+        q('一家音乐平台愿意赞助，但要求乐队改唱平台的热门神曲、换造型，否则不投。',
+          ['坚持原创', '赞助没了，可排练室里的歌还是自己的。小林说：“唱别人的歌，我们早就散了。”'],
+          ['改成平台神曲＋流量造型，拿赞助', '预算宽裕了，可排练室里的歌听起来像另一支乐队。'],
+          ['保留原创，加一首平台热歌作为彩蛋', '平台点了头，演出也多了一首大家都会唱的歌；只是原创的分量被分走了一点。']),
+        q('学校要收回排练室，乐队只能租外面的排练房；费用超支。',
+          ['接乐器品牌植入，在排练时念广告词', '乐器品牌的费用到了，可排练到一半突然念广告，大家笑得弹不下去了。'],
+          ['压缩排练，减少演出曲目', '省了钱，可最后一场演出的歌单短了一截，成员们心里空落落的。'],
+          ['找学校追加、拉校友赞助，条件是在礼堂挂赞助横幅、加一场校园活动', '钱到了，礼堂里多了横幅；演出前还得先参加一场校园活动。']),
+        q('主唱小林这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，可小林看了预告说：“他拿吉他的样子，像从来没进过排练室。”'],
+          ['请戏剧学院新人', '新人把乐队的拧巴演出来了；只是院线问：“观众认识他吗？”'],
+          ['让真实校园乐队的主唱来演', '他往麦克风前一站，就像在排练室。只是他还要准备毕业，只能晚上拍。']),
+        q('关键场景“解散前的最后一场演出”要搭舞台、租灯光音响，超支。',
+          ['咬牙拍完', '超支搭起的舞台，连{detail}都搬过来了。最后一场演出成了全片最燃的段落。'],
+          ['删掉，改成在排练室告别', '钱省下来了，可最后一场演出的灯光和合唱，被关在了小小的排练室里。'],
+          ['简化成礼堂里的一首歌', '戏短了，歌还在；只是“最后一场”的声势，弱了一些。']),
+        q('一家饮料品牌想植入，要求主唱在唱到高潮时举起饮料念广告词。',
+          ['照做', '品牌费到了，可主唱唱到最动情时举起饮料，台下观众笑成一片。'],
+          ['拒绝', '品牌走了，演出保住了；只是排练房的租金又得想办法。'],
+          ['只让饮料出现在排练室桌上', '桌上多了几瓶饮料，歌还是那首歌。品牌方没再坚持。']),
+        q('试映时，学生说“燃”，老师却说“太理想化了”。',
+          ['坚持现在的版本', '没改。学生说“这就是我们”，老师说“可现实里没那么容易”。'],
+          ['改成更圆满、更励志的结局', '试映的欢呼多了，可那些排练到崩溃的夜晚，也被剪掉了。'],
+          ['补一段成员毕业后的去向', '故事有了回声，理想也没有被吹得太高；只是片长又多了几分钟。']),
+        q('院线经理说：“青春片只给早场，除非有流量。”',
+          ['花钱买排片、包场', '黄金场多了几场，排片涨了；只是票补花了不少。'],
+          ['办校园点映，请乐队现场唱一首', '点映现场像小型演唱会，口碑在校园里传得很快。'],
+          ['接受早场，同时联系校园社团做公益场', '社团的同学们来了，礼堂里挤得满满的。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可那些想二刷的学生，来得少了。'],
+          ['设学生优惠场', '优惠场里坐满了学生，散场后大家还在哼那首歌。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看了；最后一场演出的“现场感”被提前带走。'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了些空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集立项很快；只是下一部还愿不愿意拍校园乐队，没人知道。'],
+          ['投下一部，并留出一笔给校园做公益放映', '钱投进下一部，还留了一笔给校园做公益放映。礼堂里又响起了那首歌。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'shadow',
+      label: '最后的皮影戏',
+      genre: '非遗 / 传统文化',
+      hook: '县里最后一位皮影艺人，和返乡的孙女一起，想排一出新戏。',
+      synopsis: '县里最后一位皮影艺人，和返乡的孙女一起，想排一出新戏。老箱子里只剩最后一套影人，戏台却快要拆了。',
+      stakes: '皮影戏的存续不只是技艺问题，也是乡土文化记忆和传承条件的问题；传统文化需要被看见，也需要有人接着演下去。',
+      hero: '皮影艺人老秦',
+      scene: '老戏台上的最后一场皮影戏',
+      place: '县文化馆的老戏台',
+      detail: '老箱子里最后一套影人',
+      community: '县里的乡亲',
+      investor: '皮影戏？现在谁看这个。',
+      questions: [
+        q('县文旅局愿意给传承经费，但要求把皮影戏拍成“非遗＋旅游”的宣传片，删掉老艺人的困境。',
+          ['坚持拍传承的真问题', '经费少了，可老秦说：“皮影不是只演给游客看的。”'],
+          ['接受要求，改成非遗旅游宣传片', '拍摄顺利了，可老艺人的困境和坚持，都成了背景板。'],
+          ['保留主线，另外拍一支非遗旅游短片', '短片换来文旅局的支持，戏台也保住了；只是导演又多了个活。']),
+        q('老戏台要拆，拍摄只能在拆除前完成；剧组赶工超支。',
+          ['接文旅品牌植入，让老秦在戏里念景区广告', '钱到了，可老秦在皮影戏里突然念起景区广告，台下观众愣住了。'],
+          ['压缩拍摄，删掉部分皮影表演', '到期拍完了，可那些最见功夫的皮影动作，被剪掉了大半。'],
+          ['找文旅局追加，条件是在片尾挂名并加一个景区镜头', '钱补上了，片尾多了文旅局的名字；正片里也多了一个和故事不太搭的景区。']),
+        q('老秦这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，可老秦看了粗剪说：“他拿影人的手，没我们这行的手劲。”'],
+          ['请戏剧学院新人', '新人提前学了两个月的皮影，只是院线问：“观众认识他吗？”'],
+          ['让老秦本人演', '老秦的手一伸进幕布，影人就活了。只是他唱了一辈子，让他说台词还得慢慢来。']),
+        q('关键场景“老戏台上的最后一场皮影戏”要搭戏台、请乐师，超支。',
+          ['咬牙拍完', '超支换来了最后一场皮影戏。灯光从{detail}后面透过来，看过的人都说像回到了小时候。'],
+          ['删掉，改成老秦在空戏台前独白', '钱省下来了，可皮影戏最动人的那一场，只剩下一段独白。'],
+          ['简化成一场小规模皮影表演', '场面小了，可影人和唱腔还在；只是“最后一场”的分量轻了些。']),
+        q('一家景区想植入，要求老秦在戏里说“到XX景区看皮影”。',
+          ['照做', '景区费到了，可老秦在戏里一念广告，皮影戏的味道就散了。'],
+          ['拒绝', '景区走了，戏台保住了；只是经费又紧了一截。'],
+          ['只让景区出现在片尾鸣谢', '片尾多了一行鸣谢，故事里的皮影戏还是原来的样子。景区勉强同意。']),
+        q('试映时，老人说“终于有人拍了”，年轻人说“太慢、看不懂”。',
+          ['坚持现在的版本', '没改。老人说“就是这个味儿”，可也有年轻人悄悄打了哈欠。'],
+          ['改成更热闹、更通俗的版本', '试映的笑声多了，可那些安静的唱腔和影子，被热闹盖住了。'],
+          ['补一段皮影制作过程，并加字幕解释', '年轻人看懂了，老人也没觉得变味；只是片子又长了一点。']),
+        q('院线经理说：“非遗题材？只能给早场。”',
+          ['花钱买排片、包场', '早场之外多了几场，票补花了不少；来看的人还是不多。'],
+          ['在文化馆办点映，请学校和老观众一起来', '文化馆的点映坐满了人，有老人拉着老秦的手说“下次还来”。'],
+          ['接受早场，同时联系学校、社区做公益场', '学校里的孩子第一次看皮影戏，眼睛都亮了。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，可真正想看皮影戏的老人和孩子，来得少了。'],
+          ['设老人、学生优惠场', '优惠场里老人和孩子坐在一起，戏台前久违地热闹起来。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看了；老秦说：“戏台上的光影，隔着手机看不一样。”'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了些空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集很快立项；只是下一部还愿不愿意拍皮影戏，没人知道。'],
+          ['投下一部，并留出一笔给学校做皮影公益课', '钱投进下一部，还留了一笔给学校开皮影公益课。老秦又收了一个小徒弟。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'choir',
+      label: '山村合唱团',
+      genre: '现实题材 / 乡村教育',
+      hook: '一所只有十几个学生的山村小学，想用最后一场合唱留住支教的老师。',
+      synopsis: '一所只有十几个学生的山村小学，想用最后一场合唱留住支教的老师。孩子们的声音，要翻过好几座山才能被听见。',
+      stakes: '山村孩子的声音能不能被听见，是教育资源和文化参与机会的问题；文化发展要让基层群众真正受益。',
+      hero: '支教老师小雨',
+      scene: '山村小学的最后一场合唱',
+      place: '山村小学',
+      detail: '孩子们用旧作业本抄的歌词',
+      community: '山村孩子和他们的家长',
+      investor: '山村题材？太苦了，没人看。',
+      questions: [
+        q('县教育局愿意支持拍摄，但要求把学校拍成“教育均衡示范校”，不能拍撤点并校的困难。',
+          ['坚持拍真实的山村教育', '支持少了，可剧本里那些破旧的课桌、要走很远的山路，都留下来了。'],
+          ['接受要求，改成示范校宣传片', '拍摄顺利了，可孩子们每天走的那条山路，被剪掉了。'],
+          ['保留主线，另外拍一支教育局宣传片', '短片换来教育局的支持，学校也拿到了拍摄便利；只是导演又多了个活。']),
+        q('拍摄占用上课时间，家长担心影响孩子学习；剧组只能周末拍，超支。',
+          ['接儿童饮料、文具品牌植入，让孩子在片中说广告词', '品牌费到了，可孩子们在镜头前念广告词，家长的脸色不太好。'],
+          ['压缩拍摄，删掉部分合唱排练', '拍摄省时间了，可孩子们一起练歌的那些日子，被剪掉了大半。'],
+          ['找教育局追加，条件是在片尾挂名并加一个“支教先进”镜头', '钱补上了，片尾多了教育局的名字；正片里也多了一段表彰镜头。']),
+        q('支教老师小雨这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，可小雨看了粗剪说：“她站在讲台上，像来参加活动，不像来教书的。”'],
+          ['请戏剧学院新人', '新人把小雨的耐心演出来了；只是院线问：“观众认识她吗？”'],
+          ['让真实的支教老师来演', '她往黑板前一站，孩子们就安静了。只是她只有周末能来。']),
+        q('关键场景“山村小学的最后一场合唱”要请合唱团、录音，超支。',
+          ['咬牙拍完', '超支换来了孩子们真正的合唱。镜头扫过{detail}的时候，很多观众都红了眼。'],
+          ['删掉，改成孩子们在操场清唱', '钱省下来了，可那场准备了很久的合唱，变成了一场随意的清唱。'],
+          ['简化成十几个孩子的二重唱', '场面小了，可孩子们的声音还在；只是“最后一场”的分量轻了些。']),
+        q('一家在线教育平台想植入，要求电影里出现平台课程广告。',
+          ['照做', '平台费到了，可孩子们在破旧的教室里念起在线课程广告，怎么听都别扭。'],
+          ['拒绝', '平台走了，学校保住了；只是拍摄经费又紧了一截。'],
+          ['只让平台出现在片尾鸣谢', '片尾多了一行鸣谢，孩子们的故事没有被广告打断。平台勉强同意。']),
+        q('试映时，家长看哭了，城市观众说“太苦了，不敢看”。',
+          ['坚持现在的版本', '没改。家长说“就是这样”，可也有城市观众说，看完心里难受。'],
+          ['改成更明亮、更圆满的结局', '试映的气氛轻快了，可那条要走很远的山路，也被剪短了。'],
+          ['补一段孩子们日常的笑声', '片子多了些光，苦没有变轻；只是片长又多了一点。']),
+        q('院线经理说：“山村题材？只能给早场。”',
+          ['花钱买排片、包场', '黄金场多了几场，排片涨了；只是票补花了不少。'],
+          ['在城市做点映，请观众带朋友来看', '点映后有人说，想给山里的孩子寄书。口碑一点点传开。'],
+          ['接受早场，同时联系山村学校和社区做公益场', '孩子们第一次走进电影院，坐在大银幕前看自己唱歌。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可那些想带孩子来看的家长，舍不得买。'],
+          ['设学生、村民优惠场', '优惠场里坐了不少家长和孩子，影院里有了笑声。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看了；孩子们在手机上也刷到了自己。'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了些空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集立项很快；只是下一部还愿不愿意拍山村教育，没人知道。'],
+          ['投下一部，并留出一笔给山村学校建合唱教室', '钱投进下一部，还留了一笔给学校建合唱教室。孩子们有了自己的琴和谱架。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'factory',
+      label: '老厂区的最后一张合影',
+      genre: '现实题材 / 工业记忆',
+      hook: '老厂区要拆了，退休工人们想在推土机到来前，拍下一张全厂的大合影。',
+      synopsis: '老厂区要拆了，退休工人们想在推土机到来前，拍下一张全厂的大合影。每个人都在问：我们这些年，算不算数？',
+      stakes: '老厂区的合影是对一代劳动者尊严和工业记忆的保存；文化发展不能只记录新地标，也要给普通劳动者留下位置。',
+      hero: '退休工人老赵',
+      scene: '推土机前的老厂区大合影',
+      place: '老厂区',
+      detail: '车间墙上褪色的生产标兵榜',
+      community: '退休工友和他们的家属',
+      investor: '工厂题材？年轻人谁看。',
+      questions: [
+        q('厂区拆迁指挥部愿意协调拍摄，但要求片子里不能出现“下岗”“买断”等字眼，并希望拍成“产业升级”宣传片。',
+          ['坚持拍真实记忆', '支持少了，可老赵说：“我们这些人，不能当没来过。”'],
+          ['接受要求，改成产业升级宣传片', '拍摄顺利了，可工人们那些年里的失落和坚持，被剪得干干净净。'],
+          ['保留工人主线，另外拍一支升级宣传短片', '短片换来拆迁指挥部的支持，老厂区也开放了拍摄；只是导演又多了个活。']),
+        q('老厂区即将封闭，拍摄窗口只有几天；剧组要请老工人当群演，超支。',
+          ['接本地白酒品牌植入，让老赵在片中说祝酒词', '品牌费到了，可老赵在推土机前举起酒瓶念广告，工友们笑得很复杂。'],
+          ['压缩拍摄，删掉部分老工人镜头', '窗口期赶上了，可很多老工人的脸，没来得及留在镜头里。'],
+          ['找厂区和文旅追加，条件是在片尾挂名并加一个新区镜头', '钱补上了，片尾多了合作单位；正片里也多了一个和故事不太搭的新区镜头。']),
+        q('老赵这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，可老赵看了粗剪说：“他站在车间里，像来参观的。”'],
+          ['请戏剧学院新人', '新人提前进厂跟老工人聊天，只是院线问：“观众认识他吗？”'],
+          ['让老赵本人来演', '老赵往车间门口一站，背就直了。只是他记台词慢，常常拍到天黑。']),
+        q('关键场景“推土机前的大合影”要租机械、请几百位工人，超支。',
+          ['咬牙拍完', '超支换来了几百人的大合影。镜头扫过{detail}的时候，很多老工人低下了头。'],
+          ['删掉，改成几个人的小合影', '钱省下来了，可“全厂最后一张合影”只剩下了几个人。'],
+          ['简化成几十人的合影', '场面小了，可老工人们还是站得整整齐齐；只是推土机的声音，显得更近了。']),
+        q('一家房地产公司想植入，要求把老厂区拍成“未来新城”，并让老赵说“新生活开始了”。',
+          ['照做', '房产公司的赞助到了，可老赵站在推土机前说“新生活开始了”，工友们都不说话。'],
+          ['拒绝', '房地产公司走了，老厂区保住了；只是拍摄经费又紧了一截。'],
+          ['只让新楼盘广告出现在片尾', '片尾多了一行广告，老厂区还是原来的样子。房地产公司勉强同意。']),
+        q('试映时，老工人看哭了，年轻人说“没有共鸣”。',
+          ['坚持现在的版本', '没改。老工人说“就是这样”，可也有年轻人说，像在看别人的历史。'],
+          ['改成更热血、更圆满的版本', '试映的气氛热了，可那些失落和沉默，也被剪掉了。'],
+          ['补一段老照片和工厂历史', '年轻人开始明白老人们在怀念什么；只是片子又长了一点。']),
+        q('院线经理说：“工厂题材？只能给早场。”',
+          ['花钱买排片、包场', '黄金场多了几场，排片涨了；只是票补花了不少。'],
+          ['在老厂区和社区做点映', '老工人们带着孩子来看，散场后有人指着银幕说“那是我”。'],
+          ['接受早场，同时联系工会、社区做公益场', '社区里的老工友们来了，坐满了小厅。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可那些退休工人，舍不得买。'],
+          ['设退休工人、学生优惠场', '优惠场里老工人们坐在一起，像回到了当年的礼堂。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看了；老工人们说：“那电影院还放吗？”'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了些空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集立项很快；只是下一部还愿不愿意拍老厂区，没人知道。'],
+          ['投下一部，并留出一笔给老厂区做口述史和公益放映', '钱投进下一部，还留了一笔做口述史和公益放映。老工人们的故事被录了下来。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    },
+    {
+      key: 'observatory',
+      label: '县城里的天文台',
+      genre: '轻科幻 / 青春',
+      hook: '县中的物理老师和几个学生，想用一台旧望远镜拍一部小科幻片。',
+      synopsis: '县中的物理老师和几个学生，想用一台旧望远镜拍一部小科幻片。他们相信，只要镜头抬得够高，小城也能看见星空。',
+      stakes: '小城孩子的天文梦，是科学精神、想象力和基层文化空间能不能生长的问题；文化发展也要给非中心的年轻人和小众兴趣留位置。',
+      hero: '物理老师老陈',
+      scene: '旧教学楼顶的望远镜第一次对准星空',
+      place: '县城中学的天台',
+      detail: '望远镜筒上贴着的旧胶带',
+      community: '县中的学生和天文社',
+      investor: '小成本科幻？没明星没特效，谁看。',
+      questions: [
+        q('投资方要求把科幻片改成“外星人入侵＋流量明星”，说小成本科幻卖不动。',
+          ['坚持“县城孩子看星星”的故事', '投资少了，可老陈说：“我们拍的不是外星人，是人为什么抬头。”'],
+          ['接受，改成外星人入侵＋流量明星', '预算宽裕了，可那台旧望远镜和天台上的少年，都不见了。'],
+          ['保留主线，加一个外星信号作为悬念', '悬念让项目好卖了，平台也愿意见一面；只是故事多了一点商业味道。']),
+        q('旧望远镜要修、天台要搭景，特效镜头超支。',
+          ['接手机品牌植入，让学生用新手机拍星空念广告词', '手机品牌的钱到了，可学生举着新手机念广告，星空倒像背景板了。'],
+          ['压缩特效，删掉星空镜头', '预算保住了，可那些抬头看星星的镜头，被压成了解说词。'],
+          ['找科技公司、学校追加，条件是在片尾挂名并加一场产品展示', '钱补上了，片尾多了合作方；正片里也多了一场和故事不太搭的展示。']),
+        q('物理老师老陈这个角色，找谁来演？',
+          ['请一位顶流演员', '预售有了，可老陈看了粗剪说：“他拿粉笔的姿势，像没上过讲台。”'],
+          ['请戏剧学院新人', '新人把老陈的认真演出来了；只是院线问：“观众认识他吗？”'],
+          ['让真实的县城物理老师来演', '他往讲台上一站，学生就笑了：“跟我们老师一模一样。”只是他只能周末拍。']),
+        q('关键场景“望远镜第一次对准星空”需要夜景、特效和天文顾问，超支。',
+          ['咬牙拍完', '超支换来了那一片星空。镜头扫过{detail}的时候，很多观众都屏住了呼吸。'],
+          ['删掉，改成在教室看星空投影', '钱省下来了，可老陈和学生第一次看见星星的那种震动，也变成了投影仪的光。'],
+          ['简化成望远镜里的一小片星空', '场面小了，可那片星光还在；只是天台上的风，小了一些。']),
+        q('一家学习机、科技品牌想植入，要求老陈在课上推荐产品。',
+          ['照做', '品牌费到了，可老陈在讲台上推荐学习机，和那个带学生看星星的老师像两个人。'],
+          ['拒绝', '品牌走了，天台保住了；只是拍摄经费又紧了一截。'],
+          ['只让产品出现在教室角落', '教室角落里多了一台产品，课还是那堂课。品牌方勉强同意。']),
+        q('试映时，学生说“酷”，普通观众说“看不懂”。',
+          ['坚持现在的版本', '没改。学生说“这就是我们的天文社”，可也有观众说，不知道在讲什么。'],
+          ['改成更通俗、更热闹的科幻冒险', '试映的笑声和惊呼多了，可老陈那种安静的热爱，被挤到了角落。'],
+          ['补一段老陈给学生讲望远镜原理的戏', '观众看懂了，学生们也觉得亲切；只是节奏慢了一点。']),
+        q('院线经理说：“小成本科幻？只能给早场。”',
+          ['花钱买排片、包场', '黄金场多了几场，排片涨了；只是票补花了不少。'],
+          ['在校园、科技馆做点映', '天文社的学生带着自己的望远镜来点映，现场像一场星空派对。'],
+          ['接受早场，同时联系县城学校做公益场', '县城里的孩子们第一次在电影院看科幻片，散场后都在问“星星有多远”。只是公益场不赚钱。']),
+        q('票价怎么定？',
+          ['提高票价，抢黄金场', '票价涨了，黄金场卖得动；可那些想来看星星的学生，舍不得买。'],
+          ['设学生优惠场', '优惠场里坐满了学生，散场后还在讨论结尾那个信号。'],
+          ['平价场＋周末公益场', '平日平价，周末公益，来看的人多了，账也基本持平。']),
+        q('视频平台出 800 万买断独播，要求院线下线前就上线。',
+          ['卖断', '800 万到账，可院线还没下线，网上已经能看了；天文社的同学说：“那片星空，小屏幕装不下。”'],
+          ['拒绝，坚持先院线后上线', '平台走了，片子按计划走院线；只是宣传费用又不够了。'],
+          ['谈成 30 天窗口期，先院线后上线', '先院线，30 天后上线；两边都留了些空间。']),
+        q('《{title}》下线，账上有了钱。这笔钱怎么用？',
+          ['分红，趁热拍一部同类型续集', '钱分下去了，续集立项很快；只是下一部还愿不愿意拍县城孩子看星星，没人知道。'],
+          ['投下一部，并留出一笔给县城学校建天文角', '钱投进下一部，还留了一笔给县城学校建天文角。那台旧望远镜有了新的支架。'],
+          ['一部分回报投资人，一部分反哺下一部创作', '一部分回报投资人，一部分留给下一部。钱没有全留下，也没有全走。'])
+      ]
+    }
+  ];
+
+  window.KAIJI_DATA = {
+    deltaSkeleton: DELTA_SKELETON,
+    endings: ENDINGS,
+    theory: THEORY,
+    stories: STORIES
+  };
+})();
+
+</script>
+  <script>window.KAIJI_STATIC_MODE = true;</script>
+  <script>
+(function () {
+  'use strict';
+
+  const DATA = window.KAIJI_DATA;
+  const app = document.getElementById('app');
+  const STATIC_MODE = Boolean(window.KAIJI_STATIC_MODE);
+
+  if (!DATA || !Array.isArray(DATA.stories) || !DATA.stories.length) {
+    app.innerHTML = '<p class="detail-empty">数据加载失败，请刷新页面重试。</p>';
+    return;
+  }
+
+  const STORIES = DATA.stories;
+  const ENDINGS = DATA.endings;
+  const THEORY = DATA.theory;
+  const SKELETON = DATA.deltaSkeleton;
+  const AXIS_NAMES = ['内容', '到达', '收益'];
+  const ACTS = [
+    '第一幕 · 立项',
+    '第一幕 · 立项',
+    '第一幕 · 立项',
+    '第二幕 · 制作',
+    '第二幕 · 制作',
+    '第二幕 · 制作',
+    '第三幕 · 发行',
+    '第三幕 · 发行',
+    '第三幕 · 发行',
+    '第四幕 · 分账'
+  ];
+  const AXIS_MAX = [0, 1, 2].map(function (axis) {
+    return SKELETON.reduce(function (sum, options) {
+      return sum + Math.max.apply(null, options.map(function (o) { return o[axis]; }));
+    }, 0);
+  });
+
+  const state = {
+    phase: 'intro',
+    title: '',
+    aiIdea: '',
+    aiMode: STATIC_MODE ? 'static' : (location.protocol === 'file:' ? 'file' : 'checking'),
+    aiLoading: false,
+    aiError: '',
+    aiReqId: 0,
+    selected: null,
+    story: null,
+    questions: [],
+    idx: 0,
+    scores: { c: 0, r: 0, m: 0 },
+    chosen: [],
+    answered: false,
+    endingKey: null
+  };
+
+  const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ESC_MAP[ch];
+    });
+  }
+
+  function makeContext() {
+    return Object.assign({ title: state.title }, state.story || {});
+  }
+
+  // 模板替换 + HTML 转义：{title} / {hero} / {detail} 等
+  function fill(text, ctx) {
+    const context = ctx || makeContext();
+    const escapedSource = esc(String(text == null ? '' : text));
+    return escapedSource.replace(/\{(\w+)\}/g, function (_, key) {
+      const value = context[key];
+      return value == null ? '' : esc(String(value));
+    });
+  }
+
+  function getSelectedStory() {
+    if (!state.selected) return null;
+    if (state.selected.type === 'ai') return state.selected.pack;
+    return STORIES.find(function (s) { return s.key === state.selected.key; }) || null;
+  }
+
+  function isBuiltinSelected(key) {
+    return Boolean(state.selected && state.selected.type === 'builtin' && state.selected.key === key);
+  }
+
+  function clampScore(score, axis) {
+    const max = AXIS_MAX[axis] || 1;
+    return Math.max(0, Math.min(100, (score / max) * 100));
+  }
+
+  function metersHtml() {
+    return AXIS_NAMES.map(function (name, i) {
+      const key = ['c', 'r', 'm'][i];
+      const pct = clampScore(state.scores[key], i).toFixed(1);
+      return '<div class="meter-row">' +
+        '<span class="meter-name">' + name + '</span>' +
+        '<span class="meter-track"><span class="meter-fill" style="width:' + pct + '%"></span></span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function statsHtml() {
+    return ['c', 'r', 'm'].map(function (key, i) {
+      return '<div class="stat">' +
+        '<span class="stat-value">' + state.scores[key] + '</span>' +
+        '<span class="stat-label">' + AXIS_NAMES[i] + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function aiStatusText() {
+    if (STATIC_MODE) {
+      return 'GitHub Pages 静态版：10 个内置故事可以直接玩；AI 定制需要带服务器的版本。';
+    }
+    if (location.protocol === 'file:') {
+      return '当前是本地文件打开方式：AI 定制需要启动网站服务；10 个内置故事可以离线玩。';
+    }
+    if (state.aiLoading) {
+      return 'AI 正在写故事，通常需要 10—30 秒，请稍等。';
+    }
+    if (state.aiMode === 'ready') {
+      return 'AI 定制已就绪：输入片名和一句想法，让 AI 生成完整故事包和 10 道专属选择。';
+    }
+    if (state.aiMode === 'unconfigured') {
+      return 'AI 定制未配置：服务端还没有填入 DeepSeek API Key；10 个内置故事可以直接玩。';
+    }
+    if (state.aiMode === 'offline') {
+      return '暂时连不上 AI 服务；10 个内置故事仍可正常游玩。';
+    }
+    return '正在检查 AI 定制是否可用…';
+  }
+
+  function aiStatusClass() {
+    if (state.aiMode === 'ready') return 'ai-status ok';
+    if (state.aiMode === 'unconfigured' || state.aiMode === 'offline' || state.aiMode === 'static') return 'ai-status warn';
+    return 'ai-status';
+  }
+
+  function updateAIStatusDom() {
+    const el = document.getElementById('aiStatus');
+    if (!el) return;
+    el.textContent = aiStatusText();
+    el.className = aiStatusClass();
+  }
+
+  function checkHealth() {
+    if (STATIC_MODE) {
+      state.aiMode = 'static';
+      updateAIStatusDom();
+      return;
+    }
+    if (location.protocol === 'file:') {
+      state.aiMode = 'file';
+      updateAIStatusDom();
+      return;
+    }
+    fetch('/api/health', { headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('health failed');
+        return res.json();
+      })
+      .then(function (data) {
+        state.aiMode = data && data.aiConfigured ? 'ready' : 'unconfigured';
+        updateAIStatusDom();
+      })
+      .catch(function () {
+        state.aiMode = 'offline';
+        updateAIStatusDom();
+      });
+  }
+
+  function renderIntro() {
+    const selected = getSelectedStory();
+    const titleDisabled = state.aiLoading ? ' disabled' : '';
+    const cardsHtml = STORIES.map(function (s) {
+      const selectedClass = isBuiltinSelected(s.key) ? ' selected' : '';
+      return '<button class="story-card' + selectedClass + '" data-key="' + esc(s.key) + '" type="button"' + titleDisabled + '>' +
+        '<span class="story-card-top">' +
+          '<span class="story-label">' + esc(s.label) + '</span>' +
+          '<span class="story-genre">' + esc(s.genre) + '</span>' +
+        '</span>' +
+        '<span class="story-hook">' + esc(s.hook) + '</span>' +
+      '</button>';
+    }).join('');
+
+    let detailHtml;
+    if (!selected) {
+      detailHtml = '<div class="detail-empty">' + (STATIC_MODE ? '选一个故事，开始拍摄。' : '选一个故事，或让 AI 根据片名写一个。') + '</div>';
+    } else {
+      const isAI = state.selected.type === 'ai';
+      const headTitle = isAI ? '《' + esc(state.title) + '》' : esc(selected.label);
+      const kicker = isAI ? 'AI 定制故事' : '已选故事';
+      const startDisabled = (state.title.trim() && !state.aiLoading) ? '' : ' disabled';
+      const hint = state.title.trim()
+        ? (isAI ? 'AI 已生成 10 道专属选择；改片名会清除这份 AI 故事。' : '片名可以自己起；人物、场景和 10 道题会随这个故事变化。')
+        : '先在上面填一个片名。';
+
+      detailHtml = '<div class="story-detail">' +
+        '<div class="detail-head">' +
+          '<span class="detail-kicker">' + kicker + '</span>' +
+          '<h3>' + headTitle + '</h3>' +
+          (isAI ? '<span class="ai-badge">✨ 10 道专属题已生成</span>' : '') +
+          '<span class="tag">' + esc(selected.genre || '原创') + '</span>' +
+        '</div>' +
+        '<p class="detail-synopsis">' + esc(selected.synopsis || '') + '</p>' +
+        '<div class="detail-tags">' +
+          '<span class="tag">主角：' + esc(selected.hero || '未设定') + '</span>' +
+          '<span class="tag">关键场景：' + esc(selected.scene || '未设定') + '</span>' +
+          '<span class="tag">发生地：' + esc(selected.place || '未设定') + '</span>' +
+          '<span class="tag">相关人群：' + esc(selected.community || '未设定') + '</span>' +
+          (selected.detail ? '<span class="tag">关键细节：' + esc(selected.detail) + '</span>' : '') +
+        '</div>' +
+        '<p class="detail-stakes">为什么值得拍：' + esc(selected.stakes || '') + '</p>' +
+        '<div class="detail-actions">' +
+          '<button id="startBtn" class="primary-btn" type="button"' + startDisabled + '>' + (isAI ? '用这个故事开拍' : '开拍') + ' →</button>' +
+          (isAI ? '<button id="regenBtn" class="ghost-btn" type="button"' + titleDisabled + '>重新生成</button>' : '') +
+          '<span class="detail-hint">' + esc(hint) + '</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    app.innerHTML = '<section class="screen intro">' +
+      '<p class="eyebrow">课堂互动 · 模块三</p>' +
+      '<h1 class="intro-title">开机</h1>' +
+      '<p class="intro-sub">你要拍一部电影。起个片名，选一个故事' + (STATIC_MODE ? '' : '（或让 AI 按片名写一个）') + '，然后面对十次选择——每一次，市场都会告诉你“这样才卖得动”。</p>' +
+      '<label class="field-label" for="titleInput">片名</label>' +
+      '<input id="titleInput" class="title-input" maxlength="40" placeholder="给你的片子起个名字" value="' + esc(state.title) + '" autocomplete="off"' + titleDisabled + '>' +
+      (STATIC_MODE ? '' :
+      '<div class="ai-panel">' +
+        '<div class="ai-row">' +
+          '<input id="ideaInput" class="idea-input" maxlength="200" placeholder="一句想法（可选）：比如“一个修表匠和一座不肯走的钟”" value="' + esc(state.aiIdea) + '" autocomplete="off"' + titleDisabled + '>' +
+          '<button id="aiBtn" class="ai-btn" type="button"' + titleDisabled + '>' + (state.aiLoading ? 'AI 正在写故事…' : '✨ 按片名 AI 定制故事') + '</button>' +
+        '</div>' +
+        '<p id="aiStatus" class="' + aiStatusClass() + '">' + esc(aiStatusText()) + '</p>' +
+        (state.aiError ? '<div class="ai-error" role="alert">' + esc(state.aiError) + '</div>' : '') +
+      '</div>') +
+      '<div class="story-section">' +
+        '<div class="section-head"><h2>故事讲什么？</h2><span>10 个内置故事 · 每个 10 道专属选择</span></div>' +
+        '<div class="story-grid" id="storyGrid">' + cardsHtml + '</div>' +
+        detailHtml +
+      '</div>' +
+    '</section>';
+
+    bindIntro();
+  }
+
+  function syncIntroState() {
+    const title = state.title.trim();
+    const aiBtn = document.getElementById('aiBtn');
+    const startBtn = document.getElementById('startBtn');
+    if (aiBtn) aiBtn.disabled = state.aiLoading || !title;
+    if (startBtn) startBtn.disabled = !title || state.aiLoading;
+  }
+
+  function onTitleInput() {
+    const input = document.getElementById('titleInput');
+    if (!input) return;
+    state.title = input.value;
+
+    // AI 故事是按某个片名生成的；片名改了，旧故事就不再用。
+    if (state.selected && state.selected.type === 'ai' && state.selected.pack.title !== state.title.trim()) {
+      state.selected = null;
+      state.aiError = '';
+      renderIntro();
+      const again = document.getElementById('titleInput');
+      if (again) {
+        again.focus();
+        const pos = again.value.length;
+        try { again.setSelectionRange(pos, pos); } catch (_) {}
+      }
+      return;
+    }
+    syncIntroState();
+  }
+
+  function selectBuiltin(key) {
+    if (state.aiLoading) return;
+    state.selected = { type: 'builtin', key: key };
+    state.aiError = '';
+    renderIntro();
+    const detail = document.querySelector('.story-detail');
+    if (detail && detail.scrollIntoView) {
+      try { detail.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { detail.scrollIntoView(); }
+    }
+  }
+
+  function isValidPack(pack) {
+    return Boolean(
+      pack &&
+      typeof pack === 'object' &&
+      pack.title &&
+      typeof pack.title === 'string' &&
+      pack.synopsis &&
+      pack.hero &&
+      Array.isArray(pack.questions) &&
+      pack.questions.length === 10 &&
+      pack.questions.every(function (q) {
+        return q && typeof q.text === 'string' && Array.isArray(q.options) && q.options.length === 3 &&
+          q.options.every(function (o) { return o && typeof o.label === 'string' && typeof o.result === 'string'; });
+      })
+    );
+  }
+
+  async function handleAI(force) {
+    if (state.aiLoading) return;
+    if (STATIC_MODE) {
+      state.aiError = '这是 GitHub Pages 静态版，AI 定制需要带服务器的版本；10 个内置故事可以正常玩。';
+      renderIntro();
+      return;
+    }
+    const title = state.title.trim();
+    if (!title) {
+      state.aiError = '先给片子起个名字，AI 才能按片名写故事。';
+      renderIntro();
+      return;
+    }
+    if (location.protocol === 'file:') {
+      state.aiError = 'AI 定制需要启动网站服务，不是直接双击网页。可以用 npm start 或在线地址打开。';
+      state.aiMode = 'file';
+      renderIntro();
+      return;
+    }
+    if (state.aiMode === 'unconfigured') {
+      state.aiError = 'AI 定制还没有配置 DeepSeek API Key。可以先选一个内置故事；配置好 Key 后刷新页面即可。';
+      renderIntro();
+      return;
+    }
+    if (state.aiMode === 'offline') {
+      state.aiError = '现在连不上网站服务。请确认本地服务已启动，或刷新在线页面后重试。';
+      renderIntro();
+      return;
+    }
+
+    const reqId = ++state.aiReqId;
+    state.aiLoading = true;
+    state.aiError = '';
+    renderIntro();
+
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, 195000);
+
+    try {
+      const res = await fetch('/api/generate-story', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ title: title, idea: state.aiIdea.trim(), force: Boolean(force) }),
+        signal: controller.signal
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      if (reqId !== state.aiReqId) return;
+      if (!res.ok) {
+        throw new Error((data && data.message) || 'AI 写故事失败，请稍后重试。');
+      }
+      if (!isValidPack(data)) {
+        throw new Error('AI 返回的故事格式不完整，请重试。');
+      }
+      state.aiLoading = false;
+      state.aiMode = 'ready';
+      state.selected = { type: 'ai', pack: data };
+      state.aiError = '';
+      renderIntro();
+      const detail = document.querySelector('.story-detail');
+      if (detail && detail.scrollIntoView) {
+        try { detail.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) { detail.scrollIntoView(); }
+      }
+    } catch (err) {
+      if (reqId !== state.aiReqId) return;
+      state.aiLoading = false;
+      if (err && err.name === 'AbortError') {
+        state.aiError = 'AI 写故事等太久了，请稍后重试。';
+      } else {
+        state.aiError = (err && err.message) || 'AI 写故事失败，请稍后重试。';
+      }
+      renderIntro();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function bindIntro() {
+    const titleInput = document.getElementById('titleInput');
+    const ideaInput = document.getElementById('ideaInput');
+    const aiBtn = document.getElementById('aiBtn');
+    const startBtn = document.getElementById('startBtn');
+    const regenBtn = document.getElementById('regenBtn');
+
+    if (titleInput) titleInput.addEventListener('input', onTitleInput);
+    if (ideaInput) {
+      ideaInput.addEventListener('input', function () {
+        state.aiIdea = ideaInput.value;
+      });
+    }
+    if (aiBtn) aiBtn.addEventListener('click', function () { handleAI(false); });
+    if (regenBtn) regenBtn.addEventListener('click', function () { handleAI(true); });
+    if (startBtn) startBtn.addEventListener('click', startGame);
+
+    const cards = app.querySelectorAll('.story-card');
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        selectBuiltin(card.getAttribute('data-key'));
+      });
+    });
+
+    syncIntroState();
+  }
+
+  function startGame() {
+    const title = state.title.trim();
+    if (!title) {
+      state.aiError = '先给片子起个名字，再开拍。';
+      renderIntro();
+      return;
+    }
+    if (state.selected && state.selected.type === 'ai' && state.selected.pack.title !== title) {
+      state.selected = null;
+      state.aiError = '片名改了，AI 故事需要重新生成。';
+      renderIntro();
+      return;
+    }
+    const story = getSelectedStory();
+    if (!story) return;
+    if (!Array.isArray(story.questions) || story.questions.length !== 10) {
+      state.aiError = '这个故事缺少完整的 10 道题，请换一个故事或重新生成。';
+      renderIntro();
+      return;
+    }
+    state.title = title;
+    state.story = story;
+    state.questions = story.questions;
+    state.idx = 0;
+    state.scores = { c: 0, r: 0, m: 0 };
+    state.chosen = [];
+    state.answered = false;
+    state.endingKey = null;
+    state.phase = 'scene';
+    renderScene();
+    scrollTop();
+  }
+
+  function renderScene() {
+    const q = state.questions[state.idx];
+    if (!q) return;
+    const ctx = makeContext();
+    const total = state.questions.length;
+    const pct = Math.round(((state.idx + 1) / total) * 100);
+    const answer = state.answered ? state.chosen[state.idx] : null;
+
+    const optionsHtml = q.options.map(function (opt, i) {
+      const selected = answer && answer.opt === i;
+      return '<button class="option' + (selected ? ' selected' : '') + '" data-opt="' + i + '" type="button"' + (state.answered ? ' disabled' : '') + '>' +
+        '<span class="option-key">' + 'ABC'[i] + '</span>' +
+        '<span class="option-label">' + fill(opt.label, ctx) + '</span>' +
+      '</button>';
+    }).join('');
+
+    let resultHtml = '';
+    if (answer) {
+      const opt = q.options[answer.opt];
+      resultHtml = '<div class="result-panel" role="status"><div class="result-kicker">后果</div>' +
+        '<div class="result-text">' + fill(opt.result, ctx) + '</div></div>';
+    }
+
+    const isAI = state.story && state.story.source === 'ai';
+    const isLast = state.idx === total - 1;
+
+    app.innerHTML = '<section class="screen scene">' +
+      '<div class="scene-top">' +
+        '<span class="act-label">' + ACTS[state.idx] + '</span>' +
+        '<div class="progress"><span>第 ' + (state.idx + 1) + ' / ' + total + ' 幕</span>' +
+          '<span class="progress-track"><span class="progress-fill" style="width:' + pct + '%"></span></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dossier">' +
+        '<div class="dossier-film">' +
+          '<span class="dossier-kicker">我的电影</span>' +
+          '<strong>《' + esc(state.title) + '》</strong>' +
+          '<span class="dossier-story">' + esc(state.story.label) + ' · ' + esc(state.story.genre) + '</span>' +
+        '</div>' +
+        '<div class="meters">' + metersHtml() + '</div>' +
+      '</div>' +
+      (isAI ? '<p class="story-note">你的故事：' + fill(state.story.hook, ctx) + '</p>' : '') +
+      '<p class="scene-text">' + fill(q.text, ctx) + '</p>' +
+      '<div class="options" id="options">' + optionsHtml + '</div>' +
+      resultHtml +
+      '<div class="scene-actions">' +
+        '<span class="key-hint">' + (state.answered ? '按 Enter 或点击按钮继续' : '按 A / B / C 或 1 / 2 / 3 选择') + '</span>' +
+        (state.answered ? '<button id="nextBtn" class="primary-btn" type="button">' + (isLast ? '看结局' : '下一幕') + ' →</button>' : '') +
+      '</div>' +
+    '</section>';
+
+    bindScene();
+  }
+
+  function chooseOption(optIndex) {
+    if (state.answered) return;
+    const q = state.questions[state.idx];
+    const opt = q && q.options[optIndex];
+    const delta = SKELETON[state.idx] && SKELETON[state.idx][optIndex];
+    if (!opt || !delta) return;
+    state.scores.c += delta[0];
+    state.scores.r += delta[1];
+    state.scores.m += delta[2];
+    state.chosen[state.idx] = { opt: optIndex, delta: delta };
+    state.answered = true;
+    renderScene();
+  }
+
+  function getEndingKey() {
+    const c = state.scores.c;
+    const r = state.scores.r;
+    const m = state.scores.m;
+    if (c >= 5 && r >= 5 && m >= 5) return 'good';
+    if (c >= 5 && r >= 5) return 'once';
+    if (c >= 5) return 'unseen';
+    if (m >= 5) return 'boxoffice';
+    return 'hollow';
+  }
+
+  function nextScene() {
+    if (!state.answered) return;
+    if (state.idx >= state.questions.length - 1) {
+      state.endingKey = getEndingKey();
+      state.phase = 'ending';
+      renderEnding();
+      scrollTop();
+      return;
+    }
+    state.idx += 1;
+    state.answered = false;
+    renderScene();
+    scrollTop();
+  }
+
+  function bindScene() {
+    const options = app.querySelectorAll('.option');
+    options.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const i = Number(btn.getAttribute('data-opt'));
+        chooseOption(i);
+      });
+    });
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', nextScene);
+  }
+
+  function renderEnding() {
+    const ending = ENDINGS[state.endingKey] || ENDINGS.hollow;
+    const ctx = makeContext();
+
+    app.innerHTML = '<section class="screen ending">' +
+      '<p class="eyebrow">结局</p>' +
+      '<h2 class="ending-title">' + esc(ending.title) + '</h2>' +
+      '<div class="ending-film">《' + esc(state.title) + '》 · ' + esc(state.story.label) + '</div>' +
+      '<p class="ending-summary">' + fill(ending.summary, ctx) + '</p>' +
+      '<div class="ending-meters">' + statsHtml() + '</div>' +
+      '<p class="ending-note">内容、到达、收益，不一定要彼此牺牲——但每一步，都得有人做选择。</p>' +
+      '<div class="ending-actions">' +
+        '<button id="toReview" class="primary-btn" type="button">看看讲评 →</button>' +
+        '<button id="restartBtn" class="ghost-btn" type="button">再拍一部</button>' +
+      '</div>' +
+      '<div class="ending-hint">按 Enter 进入讲评</div>' +
+    '</section>';
+
+    const toReview = document.getElementById('toReview');
+    if (toReview) toReview.addEventListener('click', goReview);
+    const restartBtn = document.getElementById('restartBtn');
+    if (restartBtn) restartBtn.addEventListener('click', restart);
+  }
+
+  function goReview() {
+    state.phase = 'review';
+    renderReview();
+    scrollTop();
+  }
+
+  function axisBadges(delta) {
+    return delta.map(function (v, i) {
+      const sign = v > 0 ? '+' : '';
+      return '<span class="axis-chip">' + AXIS_NAMES[i] + ' ' + sign + v + '</span>';
+    }).join('');
+  }
+
+  function reviewPathHtml() {
+    const ctx = makeContext();
+    return state.questions.map(function (q, i) {
+      const rec = state.chosen[i];
+      if (!rec) return '';
+      const opt = q.options[rec.opt];
+      if (!opt) return '';
+      return '<li class="path-item">' +
+        '<div class="path-act">第 ' + (i + 1) + ' 步 · ' + ACTS[i] + '</div>' +
+        '<div class="path-label">' + fill(opt.label, ctx) + '</div>' +
+        '<div class="path-result">' + fill(opt.result, ctx) + '</div>' +
+        '<div class="axis-chips">' + axisBadges(rec.delta || SKELETON[i][rec.opt]) + '</div>' +
+      '</li>';
+    }).join('');
+  }
+
+  function renderReview() {
+    const endingKey = state.endingKey || getEndingKey();
+    const ending = ENDINGS[endingKey] || ENDINGS.hollow;
+    const reading = THEORY.endingReadings[endingKey] || '';
+    const ctx = makeContext();
+
+    const quotesHtml = THEORY.quotes.map(function (q) {
+      return '<figure class="quote-card">' +
+        '<blockquote>“' + esc(q.text) + '”</blockquote>' +
+        '<figcaption>——' + esc(q.source) + '</figcaption>' +
+      '</figure>';
+    }).join('');
+
+    const mapHtml = THEORY.axes.map(function (a) {
+      return '<article class="axis-card">' +
+        '<h4>' + esc(a.name) + '</h4>' +
+        '<p class="axis-game">游戏里：' + esc(a.game) + '</p>' +
+        '<p class="axis-theory">理论上：' + esc(a.theory) + '</p>' +
+        '<p class="axis-detail">' + esc(a.detail) + '</p>' +
+      '</article>';
+    }).join('');
+
+    const questionsHtml = THEORY.threeQuestions.map(function (q) {
+      return '<li>' + esc(q) + '</li>';
+    }).join('');
+
+    const scoreChips = ['c', 'r', 'm'].map(function (key, i) {
+      return '<span class="score-chip">' + AXIS_NAMES[i] + ' <b>' + state.scores[key] + '</b></span>';
+    }).join('');
+
+    app.innerHTML = '<section class="screen review">' +
+      '<p class="eyebrow">讲评</p>' +
+      '<h2 class="review-title">把镜头转回来</h2>' +
+      '<div class="outcome-card">' +
+        '<div class="outcome-top"><span class="eyebrow">你这一局</span><span class="outcome-film">《' + esc(state.title) + '》 · ' + esc(state.story.label) + '</span></div>' +
+        '<h3 class="outcome-title">' + esc(ending.title) + '</h3>' +
+        '<div class="score-chips">' + scoreChips + '</div>' +
+        '<p class="outcome-reading">' + esc(reading) + '</p>' +
+        '<p class="outcome-stakes">这部片子想留下的：' + esc(state.story.stakes || '') + '</p>' +
+      '</div>' +
+      '<h3 class="review-h">先回到两段原文</h3>' +
+      '<div class="quote-grid">' + quotesHtml + '</div>' +
+      '<h3 class="review-h">把游戏里的三条线，放回理论</h3>' +
+      '<div class="map-grid">' + mapHtml + '</div>' +
+      '<p class="theory-line">' + esc(THEORY.bridge) + '</p>' +
+      '<div class="history-box"><div class="history-label">连接前两个模块</div>' + esc(THEORY.history) + '</div>' +
+      '<h3 class="review-h">用三个问题复盘</h3>' +
+      '<ol class="three-questions">' + questionsHtml + '</ol>' +
+      '<div class="review-extension">' +
+        (THEORY.extension ? '<p>' + esc(THEORY.extension) + '</p>' : '') +
+        (THEORY.extensionNote ? '<p class="review-extension-note">' + esc(THEORY.extensionNote) + '</p>' : '') +
+      '</div>' +
+      '<details class="path-details"><summary>你走的十步</summary><ol class="path-list">' + reviewPathHtml() + '</ol></details>' +
+      '<div class="conclusion-card">' +
+        '<p class="conclusion-q">电影行业发展起来以后，怎样才算群众的文化生活也发展了？</p>' +
+        '<p class="conclusion-a">' + esc(THEORY.conclusion) + '</p>' +
+      '</div>' +
+      '<p class="next-line">' + esc(THEORY.nextModule) + '</p>' +
+      '<div class="actions"><button id="restartBtn" class="primary-btn" type="button">再拍一部</button></div>' +
+    '</section>';
+
+    const restartBtn = document.getElementById('restartBtn');
+    if (restartBtn) restartBtn.addEventListener('click', restart);
+  }
+
+  function restart() {
+    state.phase = 'intro';
+    state.idx = 0;
+    state.scores = { c: 0, r: 0, m: 0 };
+    state.chosen = [];
+    state.answered = false;
+    state.endingKey = null;
+    state.story = null;
+    state.questions = [];
+    state.aiError = '';
+    renderIntro();
+    scrollTop();
+  }
+
+  function scrollTop() {
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const tag = e.target && e.target.tagName ? e.target.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const onButton = e.target && e.target.closest && e.target.closest('button');
+    const isEnterOrSpace = e.key === 'Enter' || e.key === ' ';
+
+    if (state.phase === 'scene') {
+      if (!state.answered) {
+        const k = String(e.key).toLowerCase();
+        let idx = -1;
+        if (k === 'a' || k === '1') idx = 0;
+        else if (k === 'b' || k === '2') idx = 1;
+        else if (k === 'c' || k === '3') idx = 2;
+        if (idx >= 0) {
+          e.preventDefault();
+          chooseOption(idx);
+        }
+      } else if (isEnterOrSpace) {
+        if (onButton) return;
+        e.preventDefault();
+        nextScene();
+      }
+    } else if (state.phase === 'ending') {
+      if (e.key === 'Enter') {
+        if (onButton) return;
+        e.preventDefault();
+        goReview();
+      }
+    }
+  });
+
+  // 全屏
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  function updateFullscreenBtn() {
+    if (!fullscreenBtn) return;
+    fullscreenBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+  }
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', function () {
+      const el = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) {
+          const p = el.requestFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener('fullscreenchange', updateFullscreenBtn);
+  }
+
+  renderIntro();
+  checkHealth();
+})();
+
+</script>
+</body>
+</html>

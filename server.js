@@ -12,7 +12,14 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 loadEnv(path.join(ROOT, '.env'));
 const PORT = Number(process.env.PORT || 3000);
 
-const { generateStoryPack, AiError, isAiConfigured } = require('./lib/ai');
+const {
+  generateStoryPack,
+  generateStoryDraft,
+  generateQuestions,
+  regenerateQuestion,
+  AiError,
+  isAiConfigured
+} = require('./lib/ai');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -163,6 +170,72 @@ async function handleGenerate(req, res) {
   }
 }
 
+async function handleGenerateStoryDraft(req, res) {
+  try {
+    const raw = await readBody(req);
+    let body;
+    try {
+      body = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      throw new AiError('AI_BAD_REQUEST', '请求格式不正确。', 400);
+    }
+    const story = await generateStoryDraft(body);
+    sendJson(res, 200, story);
+  } catch (err) {
+    if (err instanceof AiError) {
+      if (err.detail) console.error('[ai] ' + err.code + ': ' + err.detail);
+      sendJson(res, err.status, { error: err.code, message: err.message });
+    } else {
+      console.error('[server]', err);
+      sendJson(res, 500, { error: 'SERVER_ERROR', message: '服务器开了个小差，请稍后重试。' });
+    }
+  }
+}
+
+async function handleGenerateQuestions(req, res) {
+  try {
+    const raw = await readBody(req);
+    let body;
+    try {
+      body = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      throw new AiError('AI_BAD_REQUEST', '请求格式不正确。', 400);
+    }
+    const result = await generateQuestions(body);
+    sendJson(res, 200, result);
+  } catch (err) {
+    if (err instanceof AiError) {
+      if (err.detail) console.error('[ai] ' + err.code + ': ' + err.detail);
+      sendJson(res, err.status, { error: err.code, message: err.message });
+    } else {
+      console.error('[server]', err);
+      sendJson(res, 500, { error: 'SERVER_ERROR', message: '服务器开了个小差，请稍后重试。' });
+    }
+  }
+}
+
+async function handleRegenerateQuestion(req, res) {
+  try {
+    const raw = await readBody(req);
+    let body;
+    try {
+      body = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      throw new AiError('AI_BAD_REQUEST', '请求格式不正确。', 400);
+    }
+    const question = await regenerateQuestion(body);
+    sendJson(res, 200, question);
+  } catch (err) {
+    if (err instanceof AiError) {
+      if (err.detail) console.error('[ai] ' + err.code + ': ' + err.detail);
+      sendJson(res, err.status, { error: err.code, message: err.message });
+    } else {
+      console.error('[server]', err);
+      sendJson(res, 500, { error: 'SERVER_ERROR', message: '服务器开了个小差，请稍后重试。' });
+    }
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   let url;
   try {
@@ -187,6 +260,33 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     await handleGenerate(req, res);
+    return;
+  }
+
+  if (url.pathname === '/api/generate-story-draft') {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED', message: '只支持 POST。' });
+      return;
+    }
+    await handleGenerateStoryDraft(req, res);
+    return;
+  }
+
+  if (url.pathname === '/api/generate-questions') {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED', message: '只支持 POST。' });
+      return;
+    }
+    await handleGenerateQuestions(req, res);
+    return;
+  }
+
+  if (url.pathname === '/api/regenerate-question') {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED', message: '只支持 POST。' });
+      return;
+    }
+    await handleRegenerateQuestion(req, res);
     return;
   }
 

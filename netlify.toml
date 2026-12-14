@@ -16,3 +16,21 @@
   to = "/.netlify/functions/generate-story"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/api/regenerate-question"
+  to = "/.netlify/functions/regenerate-question"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/generate-story-draft"
+  to = "/.netlify/functions/generate-story-draft"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/generate-questions"
+  to = "/.netlify/functions/generate-questions"
+  status = 200
+  force = true

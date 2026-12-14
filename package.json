@@ -1,0 +1,14 @@
+{
+  "name": "kaiji-online",
+  "version": "2.0.0",
+  "private": true,
+  "description": "开机 · 一部电影的十次选择 —— 毛概理论研学课堂互动网站",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

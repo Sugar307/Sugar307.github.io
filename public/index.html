@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0907">
+  <title>开机 · 一部电影的十次选择</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="logo" aria-label="开机 KAI JI">
+      <span class="logo-main">开机</span>
+      <span class="logo-en">KAI JI</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-meta">课堂互动 · 模块三</span>
+      <button id="fullscreenBtn" class="ghost-btn" type="button" aria-label="切换全屏">全屏</button>
+    </div>
+  </header>
+
+  <main id="app" class="app" aria-live="polite"></main>
+
+  <noscript>
+    <p style="padding:24px;text-align:center;color:#ede5d5;">这个页面需要启用 JavaScript 才能进行互动。</p>
+  </noscript>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
